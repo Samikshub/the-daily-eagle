@@ -2396,11 +2396,12 @@ with st.expander("View market data"):
 
     st.dataframe(
         market_data,
-        use_container_width=True
+        use_container_width=True,
+        key="market_data_table"
     )
 
 
 st.markdown(
-    '<div class="tde-footer">Developed by Samiksh using 5.6 Luna, VS Code and Streamlit</div>',
+    '<div class="tde-footer">Developed by Samiksh and his close friend ChatGPT</div>',
     unsafe_allow_html=True
 )
