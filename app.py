@@ -131,7 +131,7 @@ body,
 
 .market-open {
     color:
-        #7FBF8F;
+        #16803C;
 }
 
 .market-closed {
@@ -237,11 +237,11 @@ body,
 }
 
 .ticker-change.up {
-    color: #35D07F;
+    color: #16803C;
 }
 
 .ticker-change.down {
-    color: #FF5C5C;
+    color: #C62828;
 }
 
 .ticker-change.flat {
@@ -860,8 +860,7 @@ hr {
 
     line-height: 1.35;
 
-    color:
-        var(--cream);
+    color: #111111 !important;
 
     text-decoration: none;
 
@@ -875,8 +874,7 @@ hr {
 }
 
 .news-headline:hover {
-    color:
-        var(--gold-light);
+    color: #444444 !important;
 
     text-decoration: underline;
 }
@@ -895,8 +893,7 @@ hr {
 }
 
 .news-description {
-    color:
-        #B8B8B8;
+    color: #444444;
 
     font-size: 0.9rem;
 

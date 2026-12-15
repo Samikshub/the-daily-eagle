@@ -45,12 +45,12 @@ def create_yield_curve(treasury_data):
             name="Treasury Yield",
 
             line=dict(
-                color="#C9A14B",
+                color="#555555",
                 width=2
             ),
 
             marker=dict(
-                color="#C9A14B",
+                color="#555555",
                 size=7
             )
         )
@@ -61,11 +61,11 @@ def create_yield_curve(treasury_data):
 
         height=450,
 
-        plot_bgcolor="#0F1826",
-        paper_bgcolor="#0F1826",
+        plot_bgcolor="#FFFFFF",
+        paper_bgcolor="#FFFFFF",
 
         font=dict(
-            color="#EDE6D6"
+            color="#111111"
         ),
 
         xaxis=dict(
@@ -93,17 +93,17 @@ def create_yield_curve(treasury_data):
                 "30Y"
             ],
 
-            gridcolor="#354052",
+            gridcolor="#D8D8D8",
 
-            zerolinecolor="#354052"
+            zerolinecolor="#D8D8D8"
         ),
 
         yaxis=dict(
             title="Yield (%)",
 
-            gridcolor="#354052",
+            gridcolor="#D8D8D8",
 
-            zerolinecolor="#354052",
+            zerolinecolor="#D8D8D8",
 
             tickformat=".1f",
 
