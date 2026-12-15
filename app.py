@@ -34,10 +34,10 @@ st.markdown(
     
 <style>
 
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap');
 
 :root {
-    --tde-font: 'Roboto', sans-serif;
+    --tde-font: 'Google Sans Flex', sans-serif;
 }
 
 .tde-footer {
