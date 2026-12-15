@@ -2,7 +2,6 @@ import pandas as pd
 import streamlit as st
 import requests
 from io import BytesIO
-from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from config.assets import TREASURIES
 
@@ -12,7 +11,7 @@ def get_treasury_data():
     def fetch_one(maturity, series):
         try:
             url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
-            response = requests.get(url, timeout=8)
+            response = requests.get(url, timeout=30)
             response.raise_for_status()
             data = pd.read_csv(BytesIO(response.content))
 
@@ -50,11 +49,9 @@ def get_treasury_data():
                 "error": str(e)
             }
 
-    results = []
-    with ThreadPoolExecutor(max_workers=len(TREASURIES)) as executor:
-        futures = [executor.submit(fetch_one, m, s) for m, s in TREASURIES.items()]
-        for future in as_completed(futures):
-            results.append(future.result())
+    # Keep FRED requests sequential: concurrent requests were timing out and
+    # returning no yields, which left the curve and spread cards empty.
+    results = [fetch_one(maturity, series) for maturity, series in TREASURIES.items()]
     result = pd.DataFrame(results)
     maturity_order = list(TREASURIES)
     result["maturity"] = pd.Categorical(
