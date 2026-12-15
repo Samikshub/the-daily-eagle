@@ -57,7 +57,7 @@ st.markdown(
     --navy: #0F1826;
     --navy-light: #162235;
     --cream: #EDE6D6;
-    --cream-muted: #B9C2D4;
+    --cream-muted: #D0D7E2;
     --gold: #C9A14B;
     --gold-light: #D8B96A;
     --border: #354052;
@@ -891,7 +891,7 @@ hr {
 
 .news-description {
     color:
-        #CDD3DF;
+        #D0D7E2;
 
     font-size: 0.9rem;
 
