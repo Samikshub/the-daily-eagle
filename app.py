@@ -677,7 +677,7 @@ hr {
    ===================================================== */
 
 .economic-event-link {
-    color: var(--cream);
+    color: #111111 !important;
     text-decoration: none;
     cursor: pointer;
     transition: color 0.2s ease;
@@ -705,8 +705,7 @@ hr {
     font-weight:
         400;
 
-    color:
-        var(--cream-muted);
+    color: #4A4A4A;
 
 }
 
@@ -732,8 +731,7 @@ hr {
     letter-spacing:
         0.1em;
 
-    color:
-        var(--gold);
+    color: #333333 !important;
 
 }
 
@@ -760,7 +758,7 @@ hr {
         0.55rem;
 
     border-top:
-        1px solid rgba(53, 64, 82, 0.35);
+        1px solid var(--border);
 
 }
 

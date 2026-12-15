@@ -65,11 +65,14 @@ def create_yield_curve(treasury_data):
         paper_bgcolor="#FFFFFF",
 
         font=dict(
-            color="#111111"
+            color="#111111",
+            family="Google Sans Flex, sans-serif"
         ),
 
         xaxis=dict(
             title="Maturity",
+            titlefont=dict(color="#111111"),
+            tickfont=dict(color="#333333"),
 
             tickmode="array",
 
@@ -100,6 +103,8 @@ def create_yield_curve(treasury_data):
 
         yaxis=dict(
             title="Yield (%)",
+            titlefont=dict(color="#111111"),
+            tickfont=dict(color="#333333"),
 
             gridcolor="#D8D8D8",
 
