@@ -1013,11 +1013,9 @@ button[kind="secondary"] {
 
 [data-testid="stExpander"] {
     background-color: #FFFFFF !important;
-
-    border:
-        1px solid #D8D8D8;
-
+    border: 0 !important;
     border-radius: 0;
+    box-shadow: none !important;
 }
 
 [data-testid="stExpander"] details,
@@ -1026,6 +1024,14 @@ button[kind="secondary"] {
     background-color: #FFFFFF !important;
     color: #111111 !important;
     -webkit-text-fill-color: #111111 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+[data-testid="stExpander"] details {
+    border: 1px solid #D8D8D8 !important;
+    border-radius: 8px !important;
+    overflow: hidden;
 }
 
 [data-testid="stExpander"] [data-testid="stDataFrame"] {
