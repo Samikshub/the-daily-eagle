@@ -54,13 +54,13 @@ st.markdown(
 }
 
 :root {
-    --navy: #0F1826;
-    --navy-light: #162235;
-    --cream: #EDE6D6;
-    --cream-muted: #D0D7E2;
-    --gold: #C9A14B;
-    --gold-light: #D8B96A;
-    --border: #354052;
+    --navy: #101010;
+    --navy-light: #1B1B1B;
+    --cream: #F5F5F5;
+    --cream-muted: #B8B8B8;
+    --gold: #B8B8B8;
+    --gold-light: #E2E2E2;
+    --border: #3A3A3A;
 }
 
 
@@ -891,7 +891,7 @@ hr {
 
 .news-description {
     color:
-        #D0D7E2;
+        #B8B8B8;
 
     font-size: 0.9rem;
 
