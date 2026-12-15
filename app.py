@@ -529,8 +529,13 @@ h3 {
 
 [data-testid="stMetricValue"] {
     font-family: var(--tde-font);
+    color: #202020 !important;
 
     font-size: 1.25rem !important;
+}
+
+[data-testid="stMetricValue"] * {
+    color: #202020 !important;
 }
 
 
