@@ -34,11 +34,17 @@ st.markdown(
     
 <style>
 
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap');
+
+:root {
+    --tde-font: 'Roboto', sans-serif;
+}
+
 .tde-footer {
     margin-top: 4rem;
     padding-bottom: 2rem;
     text-align: center;
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: var(--tde-font);
     font-size: 0.75rem;
     font-style: italic;
     color: var(--cream-muted);
@@ -72,12 +78,7 @@ st.markdown(
 html,
 body,
 [class*="css"] {
-    font-family:
-        Inter,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
+    font-family: var(--tde-font);
 
     color: var(--cream);
 }
@@ -104,9 +105,7 @@ body,
 
 .tde-date {
     font-family:
-        Georgia,
-        "Times New Roman",
-        serif;
+        var(--tde-font);
 
     color:
         var(--cream);
@@ -119,8 +118,7 @@ body,
 .market-open,
 .market-closed {
     font-family:
-        Inter,
-        sans-serif;
+        var(--tde-font);
 
     font-size: 0.75rem;
 
@@ -141,8 +139,7 @@ body,
 
 .tde-market-description {
     font-family:
-        Inter,
-        sans-serif;
+        var(--tde-font);
 
     color:
         var(--cream-muted);
@@ -215,8 +212,7 @@ body,
     margin-right: 2rem;
 
     font-family:
-        Inter,
-        sans-serif;
+        var(--tde-font);
 
     font-size: 0.75rem;
 
@@ -367,9 +363,7 @@ h2,
 h3,
 h4 {
     font-family:
-        Georgia,
-        "Times New Roman",
-        serif;
+        var(--tde-font);
 
     color: var(--cream);
 
@@ -406,9 +400,7 @@ h3 {
 
 .tde-title {
     font-family:
-        Georgia,
-        "Times New Roman",
-        serif;
+        var(--tde-font);
 
     font-size: 4rem;
     font-weight: 700;
@@ -427,9 +419,7 @@ h3 {
 
 .tde-subtitle {
     font-family:
-        Georgia,
-        "Times New Roman",
-        serif;
+        var(--tde-font);
 
     font-size: 1.15rem;
     font-style: italic;
@@ -461,9 +451,7 @@ h3 {
 
 .section-header-title {
     font-family:
-        Georgia,
-        "Times New Roman",
-        serif;
+        var(--tde-font);
 
     font-size: 1.7rem;
     font-weight: 700;
@@ -491,9 +479,7 @@ h3 {
 
 .region-title {
     font-family:
-        Georgia,
-        "Times New Roman",
-        serif;
+        var(--tde-font);
 
     color: var(--cream);
 
@@ -532,8 +518,7 @@ h3 {
         var(--cream-muted) !important;
 
     font-family:
-        Inter,
-        sans-serif;
+        var(--tde-font);
 
     font-size: 0.82rem !important;
 
@@ -614,8 +599,7 @@ hr {
 .economic-event-date {
 
     font-family:
-        Inter,
-        sans-serif;
+        var(--tde-font);
 
     font-size:
         0.68rem;
@@ -667,9 +651,7 @@ hr {
 .economic-event-name {
 
     font-family:
-        Georgia,
-        "Times New Roman",
-        serif;
+        var(--tde-font);
 
     font-size:
         1.08rem;
@@ -707,8 +689,7 @@ hr {
         0.2rem;
 
     font-family:
-        Inter,
-        sans-serif;
+        var(--tde-font);
 
     font-size:
         0.74rem;
@@ -735,8 +716,7 @@ hr {
         right;
 
     font-family:
-        Inter,
-        sans-serif;
+        var(--tde-font);
 
     font-size:
         0.66rem;
@@ -786,8 +766,7 @@ hr {
         block;
 
     font-family:
-        Inter,
-        sans-serif;
+        var(--tde-font);
 
     font-size:
         0.62rem;
@@ -813,9 +792,7 @@ hr {
         0.15rem;
 
     font-family:
-        Georgia,
-        "Times New Roman",
-        serif;
+        var(--tde-font);
 
     font-size:
         0.88rem;
@@ -842,8 +819,7 @@ hr {
         0.55rem;
 
     font-family:
-        Inter,
-        sans-serif;
+        var(--tde-font);
 
     font-size:
         0.62rem;
@@ -873,9 +849,7 @@ hr {
     display: inline-block;
 
     font-family:
-        Georgia,
-        "Times New Roman",
-        serif;
+        var(--tde-font);
 
     font-size: 1.25rem;
 
@@ -946,8 +920,7 @@ hr {
     border-radius: 0;
 
     font-family:
-        Inter,
-        sans-serif;
+        var(--tde-font);
 
     transition:
         all 0.15s ease;
