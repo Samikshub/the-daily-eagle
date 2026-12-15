@@ -1143,7 +1143,22 @@ header {
     }
 
     [data-testid="stMetricLabel"] {
-        font-size: 0.7rem !important;
+        font-size: 0.68rem !important;
+        letter-spacing: 0.035em;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        line-height: 1.2 !important;
+        min-height: 2.4em;
+        align-items: flex-start !important;
+    }
+
+    [data-testid="stMetricLabel"] > div,
+    [data-testid="stMetricLabel"] p {
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+        text-overflow: clip !important;
+        line-height: 1.2 !important;
     }
 
 
