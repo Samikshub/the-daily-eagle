@@ -35,9 +35,11 @@ st.markdown(
 <style>
 
 @import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap');
 
 :root {
     --tde-font: 'Google Sans Flex', sans-serif;
+    --tde-editorial: 'DM Serif Display', Georgia, serif;
 }
 
 .tde-footer {
@@ -190,7 +192,7 @@ body,
     width: max-content;
 
     animation:
-        ticker-scroll 180s linear infinite;
+        ticker-scroll 240s linear infinite;
 }
 
 .ticker-wrapper:hover .ticker-track {
@@ -209,7 +211,7 @@ body,
 .ticker-item {
     display: inline-block;
 
-    margin-right: 2rem;
+    margin-right: 2.6rem;
 
     font-family:
         var(--tde-font);
@@ -399,8 +401,7 @@ h3 {
 }
 
 .tde-title {
-    font-family:
-        var(--tde-font);
+    font-family: var(--tde-editorial);
 
     font-size: 4rem;
     font-weight: 700;
@@ -450,8 +451,7 @@ h3 {
 }
 
 .section-header-title {
-    font-family:
-        var(--tde-font);
+    font-family: var(--tde-editorial);
 
     font-size: 1.7rem;
     font-weight: 700;
@@ -554,8 +554,8 @@ hr {
     border-top:
         1px solid var(--border);
 
-    margin:
-        2.5rem 0;
+    margin: 3rem 0;
+    opacity: 0.8;
 }
 
 
@@ -842,7 +842,7 @@ hr {
         1px solid var(--border);
 
     padding:
-        1rem 0 1.15rem 0;
+        0.8rem 0 0.95rem 0;
 }
 
 .news-headline {
@@ -882,7 +882,7 @@ hr {
 
     font-size: 0.78rem;
 
-    margin-top: 0.35rem;
+    margin-top: 0.25rem;
 
     text-transform: uppercase;
 
@@ -897,7 +897,7 @@ hr {
 
     line-height: 1.5;
 
-    margin-top: 0.55rem;
+    margin-top: 0.35rem;
 
     max-width: 900px;
 }
