@@ -17,6 +17,8 @@ def create_yield_curve(treasury_data):
     curve_data = treasury_data[
         treasury_data["maturity"].isin(maturities)
     ].copy()
+    curve_data["yield"] = pd.to_numeric(curve_data["yield"], errors="coerce")
+    curve_data = curve_data.dropna(subset=["yield"])
 
     curve_data["maturity"] = pd.Categorical(
         curve_data["maturity"],
@@ -25,6 +27,23 @@ def create_yield_curve(treasury_data):
     )
 
     curve_data = curve_data.sort_values("maturity")
+
+    if curve_data.empty:
+        fig = go.Figure()
+        fig.update_layout(
+            title=dict(
+                text="US Treasury Yield Curve",
+                font=dict(color="#111111", family="Google Sans Flex, sans-serif"),
+            ),
+            height=450,
+            plot_bgcolor="#FFFFFF",
+            paper_bgcolor="#FFFFFF",
+            font=dict(color="#111111", family="Google Sans Flex, sans-serif"),
+            xaxis=dict(title=dict(text="Maturity", font=dict(color="#111111"))),
+            yaxis=dict(title=dict(text="Yield (%)", font=dict(color="#111111"))),
+            annotations=[dict(text="Treasury yield data is temporarily unavailable", showarrow=False, font=dict(color="#444444"))],
+        )
+        return fig
 
     # Dynamic Y-axis range
     min_yield = curve_data["yield"].min()

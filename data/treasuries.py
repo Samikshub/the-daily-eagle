@@ -16,8 +16,10 @@ def get_treasury_data():
             response.raise_for_status()
             data = pd.read_csv(BytesIO(response.content))
 
-            # Remove missing observations
-            data = data[data[series] != "."]
+            # Parse and discard missing/non-numeric observations before taking
+            # the latest values; FRED may represent missing values as '.' or NaN.
+            data[series] = pd.to_numeric(data[series], errors="coerce")
+            data = data.dropna(subset=[series]).sort_values("observation_date")
 
             latest = float(data[series].iloc[-1])
 
@@ -53,4 +55,9 @@ def get_treasury_data():
         futures = [executor.submit(fetch_one, m, s) for m, s in TREASURIES.items()]
         for future in as_completed(futures):
             results.append(future.result())
-    return pd.DataFrame(results)
+    result = pd.DataFrame(results)
+    maturity_order = list(TREASURIES)
+    result["maturity"] = pd.Categorical(
+        result["maturity"], categories=maturity_order, ordered=True
+    )
+    return result.sort_values("maturity").reset_index(drop=True)
