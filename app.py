@@ -998,6 +998,14 @@ button[kind="secondary"] {
         var(--cream);
 }
 
+[data-testid="stSelectbox"] [data-testid="stWidgetLabel"],
+[data-testid="stSelectbox"] [data-testid="stWidgetLabel"] p,
+[data-testid="stSelectbox"] label {
+    color: #111111 !important;
+    opacity: 1 !important;
+    -webkit-text-fill-color: #111111 !important;
+}
+
 
 /* =====================================================
    EXPANDERS
