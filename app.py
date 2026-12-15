@@ -1012,13 +1012,24 @@ button[kind="secondary"] {
    ===================================================== */
 
 [data-testid="stExpander"] {
-    background-color:
-        var(--navy-light);
+    background-color: #FFFFFF !important;
 
     border:
-        1px solid var(--border);
+        1px solid #D8D8D8;
 
     border-radius: 0;
+}
+
+[data-testid="stExpander"] details,
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary p {
+    background-color: #FFFFFF !important;
+    color: #111111 !important;
+    -webkit-text-fill-color: #111111 !important;
+}
+
+[data-testid="stExpander"] [data-testid="stDataFrame"] {
+    background-color: #FFFFFF !important;
 }
 
 
@@ -2394,11 +2405,14 @@ else:
 
 with st.expander("View market data"):
 
-    st.dataframe(
-        market_data,
-        use_container_width=True,
-        key="market_data_table"
-    )
+    market_data_display = market_data.style.set_properties(
+        **{"background-color": "#FFFFFF", "color": "#111111"}
+    ).set_table_styles([
+        {"selector": "th", "props": [("background-color", "#F0F0F0"), ("color", "#111111")]},
+        {"selector": "td", "props": [("background-color", "#FFFFFF"), ("color", "#111111")]},
+    ])
+
+    st.dataframe(market_data_display, use_container_width=True)
 
 
 st.markdown(
