@@ -54,13 +54,13 @@ st.markdown(
 }
 
 :root {
-    --navy: #101010;
-    --navy-light: #1B1B1B;
-    --cream: #F5F5F5;
-    --cream-muted: #B8B8B8;
-    --gold: #B8B8B8;
-    --gold-light: #E2E2E2;
-    --border: #3A3A3A;
+    --navy: #FFFFFF;
+    --navy-light: #F4F4F4;
+    --cream: #111111;
+    --cream-muted: #5F5F5F;
+    --gold: #555555;
+    --gold-light: #222222;
+    --border: #D8D8D8;
 }
 
 
