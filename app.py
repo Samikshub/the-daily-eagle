@@ -1692,6 +1692,7 @@ st.markdown(
 
 
 economic_data = get_economic_calendar()
+event_blocks = []
 
 
 if economic_data.empty:
@@ -1804,9 +1805,6 @@ else:
    # -----------------------------------------------------
     # DISPLAY EVENTS
     # -----------------------------------------------------
-
-    event_blocks = []
-
 
     for _, row in events_to_display.iterrows():
 

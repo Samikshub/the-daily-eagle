@@ -5,7 +5,7 @@ import streamlit as st
 from datetime import datetime, timedelta
 
 
-BASE_URL = "https://www.financecalendar.com/wp-json/fc/v1"
+BASE_URL = "https://xoomar.com/api/markets/calendar"
 
 
 # =========================================================
@@ -266,33 +266,19 @@ def get_economic_calendar():
 
     today = datetime.now().date()
 
-    next_week = (
-        today
-        + timedelta(days=7)
-    )
+    next_week = today + timedelta(days=7)
 
 
     params = {
-
-        "from":
-            today.strftime(
-                "%Y-%m-%d"
-            ),
-
-        "to":
-            next_week.strftime(
-                "%Y-%m-%d"
-            ),
-
-        "limit":
-            500
+        "from": today.strftime("%Y-%m-%d"),
+        "to": next_week.strftime("%Y-%m-%d"),
     }
 
 
     try:
 
         response = requests.get(
-            f"{BASE_URL}/calendar",
+            BASE_URL,
             params=params,
             timeout=15
         )
@@ -302,10 +288,7 @@ def get_economic_calendar():
         data = response.json()
 
 
-        events = data.get(
-            "events",
-            []
-        )
+        events = data.get("data", [])
 
 
         if not events:
@@ -313,9 +296,7 @@ def get_economic_calendar():
             return pd.DataFrame()
 
 
-        df = pd.DataFrame(
-            events
-        )
+        df = pd.DataFrame(events)
 
 
         # -------------------------------------------------
@@ -324,28 +305,29 @@ def get_economic_calendar():
 
         df = df.rename(
             columns={
-                "name":
-                    "event",
-
-                "prior":
-                    "previous"
+                "eventName": "event",
+                "importance": "impact",
+                "periodLabel": "title",
+                "forecast": "consensus",
+                "canonicalUrl": "source_url",
             }
         )
+
+        scheduled = pd.to_datetime(df.get("scheduledAt"), utc=True, errors="coerce")
+        df["date"] = scheduled.dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")
+        df["time_et"] = scheduled.dt.tz_convert("America/New_York").dt.strftime("%I:%M %p ET")
+        df["impact"] = df["impact"].replace({"med": "medium"})
 
 
         # -------------------------------------------------
         # SOURCE
         # -------------------------------------------------
 
-        df["source"] = (
-            "FinanceCalendar.com"
-        )
-
-
-        df["source_url"] = df.get(
-            "url",
-            "https://www.financecalendar.com/"
-        )
+        df["source"] = "XOOMAR"
+        df["category"] = "U.S. economic data"
+        df["source_url"] = df.get("source_url", "https://xoomar.com/markets/api/calendar")
+        df["previous"] = df.get("previous")
+        df["actual"] = df.get("actual")
 
 
         # -------------------------------------------------
@@ -472,8 +454,6 @@ def get_economic_calendar():
 
     except Exception as e:
 
-        st.error(
-            f"Unable to load economic calendar: {e}"
-        )
+        st.warning(f"Economic calendar data is temporarily unavailable: {e}")
 
         return pd.DataFrame()
