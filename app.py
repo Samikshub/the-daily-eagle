@@ -453,7 +453,7 @@ h3 {
 .section-header-title {
     font-family: var(--tde-editorial);
 
-    font-size: 1.7rem;
+    font-size: 2rem;
     font-weight: 700;
 
     color: var(--cream);
@@ -483,7 +483,7 @@ h3 {
 
     color: var(--cream);
 
-    font-size: 1.2rem;
+    font-size: 1.4rem;
     font-weight: 600;
 
     margin-top: 1.3rem;
@@ -1126,7 +1126,7 @@ header {
     }
 
     .section-header-title {
-        font-size: 1.4rem;
+        font-size: 1.65rem;
     }
 
     .section-header-accent {
@@ -1139,7 +1139,7 @@ header {
        ----------------------------------------------- */
 
     .region-title {
-        font-size: 1.05rem;
+        font-size: 1.2rem;
         margin-top: 1rem;
         margin-bottom: 0.6rem;
     }
@@ -1477,10 +1477,6 @@ for region, instruments in INDICES.items():
                     )
                 )
 
-                st.caption(
-                    f"Source: {row['source']}"
-                )
-
             else:
 
                 st.metric(
@@ -1488,9 +1484,9 @@ for region, instruments in INDICES.items():
                     value="N/A"
                 )
 
-                st.caption(
-                    f"Source: {row['source']}"
-                )
+    sources = sorted(market_data["source"].dropna().unique()) if not market_data.empty else []
+    if sources:
+        st.caption(f"Source: {', '.join(sources)}")
 
 
 # =========================================================
@@ -1532,10 +1528,6 @@ for i, row in treasury_data.iterrows():
                 )
             )
 
-            st.caption(
-                f"Source: {row['source']} · {row['date']}"
-            )
-
         else:
 
             st.metric(
@@ -1543,9 +1535,10 @@ for i, row in treasury_data.iterrows():
                 value="N/A"
             )
 
-            st.caption(
-                f"Source: {row['source']}"
-            )
+sources = sorted(treasury_data["source"].dropna().unique()) if not treasury_data.empty else []
+dates = sorted(treasury_data["date"].dropna().unique()) if not treasury_data.empty else []
+if sources:
+    st.caption(f"Source: {', '.join(sources)} · {', '.join(dates)}")
 
 
 # =========================================================
@@ -1659,10 +1652,6 @@ for i, row in commodity_data.iterrows():
                 )
             )
 
-            st.caption(
-                f"Source: {row['source']}"
-            )
-
         else:
 
             st.metric(
@@ -1670,9 +1659,9 @@ for i, row in commodity_data.iterrows():
                 value="N/A"
             )
 
-            st.caption(
-                f"Source: {row['source']}"
-            )
+sources = sorted(commodity_data["source"].dropna().unique()) if not commodity_data.empty else []
+if sources:
+    st.caption(f"Source: {', '.join(sources)}")
 
 
 # =========================================================
