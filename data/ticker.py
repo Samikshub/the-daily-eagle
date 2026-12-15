@@ -5,46 +5,31 @@ import streamlit as st
 from config.assets import SP100
 
 
-@st.cache_data(ttl=60)
+@st.cache_data(ttl=600, show_spinner=False)
 def get_sp100_ticker_data():
-
-    results = []
-
-    for ticker in SP100:
-
-        try:
-
-            stock = yf.Ticker(ticker)
-
-            info = stock.info
-
-            current_price = info.get("regularMarketPrice")
-            previous_close = info.get("regularMarketPreviousClose")
-
-            if current_price is None:
+    try:
+        prices = yf.download(
+            tickers=SP100,
+            period="5d",
+            interval="1d",
+            group_by="ticker",
+            auto_adjust=False,
+            threads=True,
+            progress=False,
+            timeout=8,
+        )
+        results = []
+        for ticker in SP100:
+            try:
+                close = prices[ticker]["Close"].dropna()
+                if close.empty:
+                    continue
+                price = float(close.iloc[-1])
+                previous = float(close.iloc[-2]) if len(close) > 1 else None
+                change = ((price / previous) - 1) * 100 if previous else None
+                results.append({"ticker": ticker, "price": price, "change_pct": change})
+            except (KeyError, TypeError, ValueError):
                 continue
-
-            current_price = float(current_price)
-
-            if previous_close is not None:
-                previous_close = float(previous_close)
-
-                change_pct = (
-                    (current_price / previous_close) - 1
-                ) * 100
-
-            else:
-                change_pct = None
-
-            results.append(
-                {
-                    "ticker": ticker,
-                    "price": current_price,
-                    "change_pct": change_pct,
-                }
-            )
-
-        except Exception:
-            continue
-
-    return pd.DataFrame(results)
+        return pd.DataFrame(results)
+    except Exception:
+        return pd.DataFrame(columns=["ticker", "price", "change_pct"])

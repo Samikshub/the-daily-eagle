@@ -3,7 +3,7 @@ import pandas as pd
 import streamlit as st
 
 
-@st.cache_data(ttl=60)
+@st.cache_data(ttl=300, show_spinner=False)
 def get_market_data(instruments):
 
     results = []

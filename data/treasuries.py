@@ -1,24 +1,20 @@
 import pandas as pd
 import streamlit as st
+import requests
+from io import BytesIO
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from config.assets import TREASURIES
 
 
-@st.cache_data(ttl=300)
+@st.cache_data(ttl=900, show_spinner=False)
 def get_treasury_data():
-
-    results = []
-
-    for maturity, series in TREASURIES.items():
-
+    def fetch_one(maturity, series):
         try:
-
-            url = (
-                "https://fred.stlouisfed.org/graph/"
-                f"fredgraph.csv?id={series}"
-            )
-
-            data = pd.read_csv(url)
+            url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
+            response = requests.get(url, timeout=8)
+            response.raise_for_status()
+            data = pd.read_csv(BytesIO(response.content))
 
             # Remove missing observations
             data = data[data[series] != "."]
@@ -31,18 +27,18 @@ def get_treasury_data():
             else:
                 change = None
 
-            results.append({
+            return {
                 "maturity": maturity,
                 "yield": latest,
                 "change_bp": change,
                 "series": series,
                 "source": "FRED / Federal Reserve",
                 "date": data["observation_date"].iloc[-1]
-            })
+            }
 
         except Exception as e:
 
-            results.append({
+            return {
                 "maturity": maturity,
                 "yield": None,
                 "change_bp": None,
@@ -50,6 +46,11 @@ def get_treasury_data():
                 "source": "FRED / Federal Reserve",
                 "date": None,
                 "error": str(e)
-            })
+            }
 
+    results = []
+    with ThreadPoolExecutor(max_workers=len(TREASURIES)) as executor:
+        futures = [executor.submit(fetch_one, m, s) for m, s in TREASURIES.items()]
+        for future in as_completed(futures):
+            results.append(future.result())
     return pd.DataFrame(results)

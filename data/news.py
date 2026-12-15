@@ -1,5 +1,8 @@
 import re
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
+
+import requests
 
 import feedparser
 import pandas as pd
@@ -363,10 +366,9 @@ def fetch_feed(
         return []
 
     try:
-
-        feed = feedparser.parse(
-            source["url"]
-        )
+        response = requests.get(source["url"], timeout=8)
+        response.raise_for_status()
+        feed = feedparser.parse(response.content)
 
         articles = []
 
@@ -737,7 +739,7 @@ def calculate_rank_score(
 # MAIN NEWS FUNCTION
 # =========================================================
 
-@st.cache_data(ttl=600)
+@st.cache_data(ttl=1800, show_spinner=False)
 def get_news():
 
     all_articles = []
@@ -746,21 +748,17 @@ def get_news():
     # FETCH ALL RSS SOURCES
     # -----------------------------------------------------
 
-    for (
-        feed_category,
-        sources
-    ) in NEWS_SOURCES.items():
-
-        for source in sources:
-
-            articles = fetch_feed(
-                source,
-                feed_category
-            )
-
-            all_articles.extend(
-                articles
-            )
+    jobs = []
+    with ThreadPoolExecutor(max_workers=12) as executor:
+        for feed_category, sources in NEWS_SOURCES.items():
+            for source in sources:
+                if source.get("url"):
+                    jobs.append(executor.submit(fetch_feed, source, feed_category))
+        for job in as_completed(jobs):
+            try:
+                all_articles.extend(job.result())
+            except Exception:
+                continue
 
     if not all_articles:
 
