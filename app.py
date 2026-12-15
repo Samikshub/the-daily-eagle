@@ -731,7 +731,8 @@ hr {
     letter-spacing:
         0.1em;
 
-    color: #333333 !important;
+    color: #111111 !important;
+    opacity: 1 !important;
 
 }
 
@@ -911,8 +912,7 @@ hr {
     background-color:
         transparent;
 
-    color:
-        var(--cream);
+    color: #111111 !important;
 
     border:
         1px solid var(--border);
@@ -970,8 +970,15 @@ hr {
 button[kind="primary"] {
     background-color: var(--gold) !important;
     border-color: var(--gold) !important;
-    color: var(--navy) !important;
+    color: #FFFFFF !important;
     font-weight: 700 !important;
+}
+
+button[kind="secondary"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #555555 !important;
+    color: #111111 !important;
+    border-radius: 0 !important;
 }
 
 /* =====================================================

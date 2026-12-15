@@ -57,7 +57,10 @@ def create_yield_curve(treasury_data):
     )
 
     fig.update_layout(
-        title="US Treasury Yield Curve",
+        title=dict(
+            text="US Treasury Yield Curve",
+            font=dict(color="#111111", family="Google Sans Flex, sans-serif"),
+        ),
 
         height=450,
 
