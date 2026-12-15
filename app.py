@@ -528,7 +528,7 @@ h3 {
 }
 
 [data-testid="stMetricValue"] {
-    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-family: var(--tde-font);
 
     font-size: 1.25rem !important;
 }
