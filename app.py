@@ -1915,7 +1915,7 @@ else:
 
             f'</div>'
 
-            f'<div class="economic-event-impact">'
+            f'<div class="economic-event-impact" style="color:#111111 !important; opacity:1; -webkit-text-fill-color:#111111;">'
             f'{impact}'
             f'</div>'
 
