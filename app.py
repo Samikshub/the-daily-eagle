@@ -2087,6 +2087,67 @@ elif selected_view == "News":
             "Miscellaneous"
         ]
 
+        # -----------------------------------------------------
+        # TOP NEWS SWEEP: rank across the whole news set while
+        # reserving room for more than one category.
+        # -----------------------------------------------------
+
+        top_stories = []
+        stories_per_category = {}
+        for _, row in news_data.iterrows():
+            category = row.get("category", "Miscellaneous")
+            if stories_per_category.get(category, 0) >= 2:
+                continue
+
+            top_stories.append(row)
+            stories_per_category[category] = stories_per_category.get(category, 0) + 1
+            if len(top_stories) == 10:
+                break
+
+        st.markdown(
+            '<div class="region-title">TOP · QUICK SCAN</div>',
+            unsafe_allow_html=True
+        )
+
+        for row in top_stories:
+            title = row["title"]
+            url = row["url"]
+            description = str(row.get("description", "") or "").strip()
+            source = row["source"]
+            category = row.get("category", "News")
+            published = row["published"]
+
+            if pd.notna(published):
+                try:
+                    published_text = published.strftime("%b %d · %I:%M %p UTC")
+                except Exception:
+                    published_text = str(published)
+            else:
+                published_text = "Time unavailable"
+
+            if len(description) > 220:
+                description = description[:220].rsplit(" ", 1)[0] + "…"
+
+            headline_html = (
+                f'<a class="news-headline" href="{url}" target="_blank">{title}</a>'
+                if url
+                else f'<div class="news-headline">{title}</div>'
+            )
+            description_html = (
+                f'<div class="news-description">{description}</div>'
+                if description
+                else ""
+            )
+
+            st.markdown(
+                '<div class="news-card">'
+                f'<div class="news-meta">{category} · {source} · {published_text}</div>'
+                f'{headline_html}'
+                f'{description_html}'
+                '</div>',
+                unsafe_allow_html=True
+            )
+
 
         # =====================================================
         # NEWS DISPLAY FUNCTION
