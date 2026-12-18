@@ -7,27 +7,42 @@ import streamlit as st
 def get_market_data(instruments):
 
     results = []
+    tickers = list(instruments.values())
+
+    try:
+        prices = yf.download(
+            tickers=tickers,
+            period="5d",
+            interval="1d",
+            group_by="ticker",
+            auto_adjust=False,
+            threads=True,
+            progress=False,
+            timeout=8,
+        )
+    except Exception as exc:
+        prices = pd.DataFrame()
+        download_error = str(exc)
+    else:
+        download_error = "No market data returned by Yahoo Finance."
 
     for name, ticker in instruments.items():
-
         try:
-            data = yf.Ticker(ticker).history(period="5d")
+            if prices.empty:
+                raise ValueError(download_error)
 
-            if data.empty:
-                continue
-
-            data = data.dropna(subset=["Close"])
-
-            if data.empty:
-                continue
-            
-            latest = data["Close"].iloc[-1]
-
-            if len(data) >= 2:
-                previous = data["Close"].iloc[-2]
-                change_pct = ((latest / previous) - 1) * 100
+            if isinstance(prices.columns, pd.MultiIndex):
+                ticker_prices = prices[ticker]
             else:
-                change_pct = None
+                ticker_prices = prices
+
+            close = ticker_prices["Close"].dropna()
+            if close.empty:
+                raise ValueError("No closing prices returned for this ticker.")
+
+            latest = close.iloc[-1]
+            previous = close.iloc[-2] if len(close) >= 2 else None
+            change_pct = ((latest / previous) - 1) * 100 if previous else None
 
             results.append({
                 "name": name,
@@ -35,11 +50,10 @@ def get_market_data(instruments):
                 "value": latest,
                 "change_pct": change_pct,
                 "source": "Yahoo Finance",
-                "timestamp": data.index[-1]
+                "timestamp": close.index[-1]
             })
 
-        except Exception as e:
-
+        except Exception as exc:
             results.append({
                 "name": name,
                 "ticker": ticker,
@@ -47,7 +61,7 @@ def get_market_data(instruments):
                 "change_pct": None,
                 "source": "Yahoo Finance",
                 "timestamp": None,
-                "error": str(e)
+                "error": str(exc)
             })
 
     return pd.DataFrame(results)

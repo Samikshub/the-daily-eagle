@@ -8,50 +8,65 @@ from config.assets import TREASURIES
 
 @st.cache_data(ttl=900, show_spinner=False)
 def get_treasury_data():
-    def fetch_one(maturity, series):
-        try:
-            url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
-            response = requests.get(url, timeout=30)
-            response.raise_for_status()
-            data = pd.read_csv(BytesIO(response.content))
+    series_ids = list(TREASURIES.values())
+    url = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 
-            # Parse and discard missing/non-numeric observations before taking
-            # the latest values; FRED may represent missing values as '.' or NaN.
-            data[series] = pd.to_numeric(data[series], errors="coerce")
-            data = data.dropna(subset=[series]).sort_values("observation_date")
+    try:
+        response = requests.get(
+            url,
+            params={"id": ",".join(series_ids)},
+            timeout=(4, 12),
+        )
+        response.raise_for_status()
+        data = pd.read_csv(BytesIO(response.content))
+        data = data.sort_values("observation_date")
+        results = []
 
-            latest = float(data[series].iloc[-1])
+        for maturity, series in TREASURIES.items():
+            if series not in data.columns:
+                raise ValueError(f"FRED response is missing {series}.")
 
-            if len(data) >= 2:
-                previous = float(data[series].iloc[-2])
-                change = (latest - previous) * 100
-            else:
-                change = None
+            observations = pd.to_numeric(data[series], errors="coerce").dropna()
+            if observations.empty:
+                results.append({
+                    "maturity": maturity,
+                    "yield": None,
+                    "change_bp": None,
+                    "series": series,
+                    "source": "FRED / Federal Reserve",
+                    "date": None,
+                    "error": f"No observations returned for {series}."
+                })
+                continue
 
-            return {
+            latest = float(observations.iloc[-1])
+            previous = float(observations.iloc[-2]) if len(observations) >= 2 else None
+            change = (latest - previous) * 100 if previous is not None else None
+            observation_date = data.loc[observations.index[-1], "observation_date"]
+
+            results.append({
                 "maturity": maturity,
                 "yield": latest,
                 "change_bp": change,
                 "series": series,
                 "source": "FRED / Federal Reserve",
-                "date": data["observation_date"].iloc[-1]
-            }
+                "date": observation_date
+            })
 
-        except Exception as e:
-
-            return {
+    except Exception as exc:
+        results = [
+            {
                 "maturity": maturity,
                 "yield": None,
                 "change_bp": None,
                 "series": series,
                 "source": "FRED / Federal Reserve",
                 "date": None,
-                "error": str(e)
+                "error": str(exc)
             }
+            for maturity, series in TREASURIES.items()
+        ]
 
-    # Keep FRED requests sequential: concurrent requests were timing out and
-    # returning no yields, which left the curve and spread cards empty.
-    results = [fetch_one(maturity, series) for maturity, series in TREASURIES.items()]
     result = pd.DataFrame(results)
     maturity_order = list(TREASURIES)
     result["maturity"] = pd.Categorical(
