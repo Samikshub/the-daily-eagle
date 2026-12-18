@@ -1008,6 +1008,66 @@ button[kind="secondary"] {
 
 
 /* =====================================================
+   MAIN SECTION SELECTOR
+   ===================================================== */
+
+[data-testid="stSegmentedControl"] {
+    width: min(100%, 420px) !important;
+    margin-inline: auto !important;
+}
+
+[data-testid="stSegmentedControl"] label,
+[data-testid="stSegmentedControl"] [data-testid="stWidgetLabel"],
+[data-testid="stSegmentedControl"] [data-testid="stWidgetLabel"] p {
+    color: #111111 !important;
+    -webkit-text-fill-color: #111111 !important;
+    opacity: 1 !important;
+    font-size: 1.05rem !important;
+    font-weight: 600 !important;
+    text-align: center !important;
+}
+
+[data-testid="stSegmentedControl"] [role="radiogroup"] {
+    background: #FFFFFF !important;
+    border: 1px solid #111111 !important;
+    border-radius: 10px !important;
+    gap: 0 !important;
+    overflow: hidden;
+}
+
+[data-testid="stSegmentedControl"] [role="radio"] {
+    min-height: 3.25rem !important;
+    background: #FFFFFF !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: #111111 !important;
+    -webkit-text-fill-color: #111111 !important;
+    font-size: 1.05rem !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stSegmentedControl"] [role="radio"]:hover,
+[data-testid="stSegmentedControl"] [role="radio"]:hover * {
+    background: #F0F0F0 !important;
+    color: #111111 !important;
+    -webkit-text-fill-color: #111111 !important;
+}
+
+[data-testid="stSegmentedControl"] [role="radio"][aria-checked="true"],
+[data-testid="stSegmentedControl"] [role="radio"][aria-checked="true"] * {
+    background: #111111 !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+[data-testid="stSegmentedControl"] [role="radio"]:focus-visible {
+    outline: 2px solid #111111 !important;
+    outline-offset: -3px !important;
+}
+
+
+/* =====================================================
    EXPANDERS
    ===================================================== */
 
@@ -1370,13 +1430,15 @@ st.markdown(
 # =========================================================
 # MAIN SECTION NAVIGATION
 # =========================================================
-selected_view = st.segmented_control(
-    "Choose a section",
-    ["Markets", "News"],
-    default="Markets",
-    key="main_view",
-    width="content",
-)
+with st.container(horizontal=True, horizontal_alignment="center"):
+    selected_view = st.segmented_control(
+        "Choose a section",
+        ["Markets", "News"],
+        default="Markets",
+        key="main_view",
+        required=True,
+        width="content",
+    )
 
 if selected_view == "Markets":
     # S&P 100 TICKER TAPE
