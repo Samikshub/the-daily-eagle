@@ -4,13 +4,13 @@ import pandas as pd
 from datetime import datetime, time
 from zoneinfo import ZoneInfo
 
-from config.assets import INDICES, SP100
+from config.assets import INDICES
 from data.markets import get_market_data
 from data.treasuries import get_treasury_data
 from data.commodities import get_commodity_data
 from data.economic_calendar import get_economic_calendar
 from data.news import get_news
-from data.ticker import get_sp100_ticker_data
+from data.ticker import get_sector_etf_ticker_data
 from components.charts import create_yield_curve
 
 # =========================================================
@@ -153,7 +153,7 @@ body,
 
 
 /* =====================================================
-   S&P 100 TICKER
+   SECTOR ETF TICKER
    ===================================================== */
 
 .ticker-wrapper {
@@ -1182,7 +1182,7 @@ header {
 
 
     /* -----------------------------------------------
-       S&P 100 TICKER
+       SECTOR ETF TICKER
        ----------------------------------------------- */
 
     .ticker-wrapper {
@@ -1445,7 +1445,7 @@ with st.container(horizontal=True, horizontal_alignment="center"):
     )
 
 if selected_view == "Markets":
-    # S&P 100 TICKER TAPE
+    # SECTOR ETF TICKER TAPE
     # =========================================================
 
     st.markdown(
@@ -1454,13 +1454,13 @@ if selected_view == "Markets":
         'Global Equity Markets'
         '</div>'
         '<div class="section-header-accent">'
-        'Markets'
+        'Sector ETFs'
         '</div>'
         '</div>',
         unsafe_allow_html=True
     )
 
-    ticker_data = get_sp100_ticker_data()
+    ticker_data = get_sector_etf_ticker_data()
 
 
     if not ticker_data.empty:
@@ -1469,6 +1469,7 @@ if selected_view == "Markets":
 
         for _, row in ticker_data.iterrows():
 
+            sector = row["sector"]
             ticker = row["ticker"]
 
             price = row["price"]
@@ -1497,7 +1498,8 @@ if selected_view == "Markets":
 
             ticker_items.append(
                 f'<span class="ticker-item">'
-                f'<strong>{ticker}</strong> '
+                f'<strong>{sector}</strong> '
+                f'{ticker} '
                 f'{price:,.2f} '
                 f'<span class="ticker-change {change_class}">'
                 f'{change_text}'
