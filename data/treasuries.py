@@ -2,6 +2,7 @@ import pandas as pd
 import streamlit as st
 import requests
 from io import BytesIO
+from datetime import date, timedelta
 
 from config.assets import TREASURIES
 
@@ -10,6 +11,7 @@ from config.assets import TREASURIES
 def get_treasury_data():
     series_ids = list(TREASURIES.values())
     url = "https://fred.stlouisfed.org/graph/fredgraph.csv"
+    start_date = (date.today() - timedelta(days=30)).isoformat()
 
     def rows_from_data(data, maturities=TREASURIES.items()):
         data = data.sort_values("observation_date")
@@ -56,7 +58,7 @@ def get_treasury_data():
     try:
         response = requests.get(
             url,
-            params={"id": ",".join(series_ids)},
+            params={"id": ",".join(series_ids), "cosd": start_date},
             timeout=(4, 12),
         )
         response.raise_for_status()
@@ -70,7 +72,7 @@ def get_treasury_data():
             try:
                 response = requests.get(
                     url,
-                    params={"id": series},
+                    params={"id": series, "cosd": start_date},
                     timeout=(3, 5),
                 )
                 response.raise_for_status()
