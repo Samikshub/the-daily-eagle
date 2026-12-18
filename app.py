@@ -1023,6 +1023,7 @@ button[kind="secondary"] {
 
 [data-testid="stButtonGroup"] [data-testid="stWidgetLabel"],
 [data-testid="stButtonGroup"] [data-testid="stWidgetLabel"] p {
+    font-family: var(--tde-font) !important;
     color: #111111 !important;
     -webkit-text-fill-color: #111111 !important;
     opacity: 1 !important;
@@ -1032,6 +1033,7 @@ button[kind="secondary"] {
 }
 
 [data-testid="stButtonGroup"] button[data-variant="segmented_control"] {
+    font-family: var(--tde-font) !important;
     min-height: 3.25rem !important;
     padding-inline: 1.5rem !important;
     background: #FFFFFF !important;
@@ -1041,6 +1043,10 @@ button[kind="secondary"] {
     -webkit-text-fill-color: #111111 !important;
     font-size: 1.05rem !important;
     font-weight: 600 !important;
+}
+
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"] * {
+    font-family: var(--tde-font) !important;
 }
 
 [data-testid="stButtonGroup"] button[data-variant="segmented_control"][data-selected],
