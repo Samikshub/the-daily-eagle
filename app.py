@@ -192,7 +192,7 @@ body,
     width: max-content;
 
     animation:
-        ticker-scroll 240s linear infinite;
+        ticker-scroll 200s linear infinite;
 }
 
 .ticker-wrapper:hover .ticker-track {
@@ -1426,6 +1426,55 @@ header_html = (
 )
 
 
+def render_sector_etf_ticker():
+    ticker_data = get_sector_etf_ticker_data()
+    if ticker_data.empty:
+        return
+
+    ticker_items = []
+    for _, row in ticker_data.iterrows():
+        sector = row["sector"]
+        ticker = row["ticker"]
+        price = row["price"]
+        change = row["change_pct"]
+
+        if pd.notna(change):
+            change_text = f"{change:+.2f}%"
+            if change > 0:
+                change_class = "up"
+            elif change < 0:
+                change_class = "down"
+            else:
+                change_class = "flat"
+        else:
+            change_text = "N/A"
+            change_class = "flat"
+
+        ticker_items.append(
+            f'<span class="ticker-item">'
+            f'<strong>{sector}</strong> '
+            f'{ticker} '
+            f'{price:,.2f} '
+            f'<span class="ticker-change {change_class}">'
+            f'{change_text}'
+            f'</span>'
+            f'</span>'
+        )
+
+    ticker_string = " · ".join(ticker_items)
+    ticker_html = (
+        '<div class="ticker-wrapper">'
+        '<div class="ticker-track">'
+        f'<div class="ticker-content">{ticker_string}</div>'
+        f'<div class="ticker-content">{ticker_string}</div>'
+        '</div>'
+        '</div>'
+    )
+    st.markdown(ticker_html, unsafe_allow_html=True)
+
+
+render_sector_etf_ticker()
+
 st.markdown(
     header_html,
     unsafe_allow_html=True
@@ -1445,98 +1494,17 @@ with st.container(horizontal=True, horizontal_alignment="center"):
     )
 
 if selected_view == "Markets":
-    # SECTOR ETF TICKER TAPE
-    # =========================================================
-
     st.markdown(
         '<div class="section-header">'
         '<div class="section-header-title">'
         'Global Equity Markets'
         '</div>'
         '<div class="section-header-accent">'
-        'Sector ETFs'
+        'Markets'
         '</div>'
         '</div>',
         unsafe_allow_html=True
     )
-
-    ticker_data = get_sector_etf_ticker_data()
-
-
-    if not ticker_data.empty:
-
-        ticker_items = []
-
-        for _, row in ticker_data.iterrows():
-
-            sector = row["sector"]
-            ticker = row["ticker"]
-
-            price = row["price"]
-
-            change = row["change_pct"]
-
-
-            if pd.notna(change):
-
-                change_text = f"{change:+.2f}%"
-
-                if change > 0:
-                    change_class = "up"
-
-                elif change < 0:
-                    change_class = "down"
-
-                else:
-                    change_class = "flat"
-
-            else:
-
-                change_text = "N/A"
-                change_class = "flat"
-
-
-            ticker_items.append(
-                f'<span class="ticker-item">'
-                f'<strong>{sector}</strong> '
-                f'{ticker} '
-                f'{price:,.2f} '
-                f'<span class="ticker-change {change_class}">'
-                f'{change_text}'
-                f'</span>'
-                f'</span>'
-            )
-
-
-        ticker_string = (
-            " · ".join(ticker_items)
-        )
-
-
-        # Duplicate the content so the animation
-        # loops continuously.
-
-        ticker_html = (
-            '<div class="ticker-wrapper">'
-            '<div class="ticker-track">'
-
-            f'<div class="ticker-content">'
-            f'{ticker_string}'
-            f'</div>'
-
-            f'<div class="ticker-content">'
-            f'{ticker_string}'
-            f'</div>'
-
-            '</div>'
-            '</div>'
-        )
-
-
-        st.markdown(
-            ticker_html,
-            unsafe_allow_html=True
-        )
 
     for region, instruments in INDICES.items():
 
