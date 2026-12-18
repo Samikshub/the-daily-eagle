@@ -1448,6 +1448,18 @@ if selected_view == "Markets":
     # S&P 100 TICKER TAPE
     # =========================================================
 
+    st.markdown(
+        '<div class="section-header">'
+        '<div class="section-header-title">'
+        'Global Equity Markets'
+        '</div>'
+        '<div class="section-header-accent">'
+        'Markets'
+        '</div>'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
     ticker_data = get_sp100_ticker_data()
 
 
@@ -1523,23 +1535,6 @@ if selected_view == "Markets":
             ticker_html,
             unsafe_allow_html=True
         )
-
-    # =========================================================
-    # GLOBAL EQUITY MARKETS
-    # =========================================================
-
-    st.markdown(
-        '<div class="section-header">'
-        '<div class="section-header-title">'
-        'Global Equity Markets'
-        '</div>'
-        '<div class="section-header-accent">'
-        'Markets'
-        '</div>'
-        '</div>',
-        unsafe_allow_html=True
-    )
-
 
     for region, instruments in INDICES.items():
 
@@ -2087,8 +2082,6 @@ if selected_view == "Markets":
 elif selected_view == "News":
     # NEWS
     # =========================================================
-
-    st.divider()
 
     st.markdown(
         '<div class="section-header">'
