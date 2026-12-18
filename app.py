@@ -1368,128 +1368,314 @@ st.markdown(
 )
 
 # =========================================================
-# S&P 100 TICKER TAPE
+# MAIN SECTION NAVIGATION
 # =========================================================
+selected_view = st.segmented_control(
+    "Choose a section",
+    ["Markets", "News"],
+    default="Markets",
+    key="main_view",
+    width="content",
+)
 
-ticker_data = get_sp100_ticker_data()
+if selected_view == "Markets":
+    # S&P 100 TICKER TAPE
+    # =========================================================
 
-
-if not ticker_data.empty:
-
-    ticker_items = []
-
-    for _, row in ticker_data.iterrows():
-
-        ticker = row["ticker"]
-
-        price = row["price"]
-
-        change = row["change_pct"]
+    ticker_data = get_sp100_ticker_data()
 
 
-        if pd.notna(change):
+    if not ticker_data.empty:
 
-            change_text = f"{change:+.2f}%"
+        ticker_items = []
 
-            if change > 0:
-                change_class = "up"
+        for _, row in ticker_data.iterrows():
 
-            elif change < 0:
-                change_class = "down"
+            ticker = row["ticker"]
+
+            price = row["price"]
+
+            change = row["change_pct"]
+
+
+            if pd.notna(change):
+
+                change_text = f"{change:+.2f}%"
+
+                if change > 0:
+                    change_class = "up"
+
+                elif change < 0:
+                    change_class = "down"
+
+                else:
+                    change_class = "flat"
 
             else:
+
+                change_text = "N/A"
                 change_class = "flat"
 
-        else:
 
-            change_text = "N/A"
-            change_class = "flat"
+            ticker_items.append(
+                f'<span class="ticker-item">'
+                f'<strong>{ticker}</strong> '
+                f'{price:,.2f} '
+                f'<span class="ticker-change {change_class}">'
+                f'{change_text}'
+                f'</span>'
+                f'</span>'
+            )
 
 
-        ticker_items.append(
-            f'<span class="ticker-item">'
-            f'<strong>{ticker}</strong> '
-            f'{price:,.2f} '
-            f'<span class="ticker-change {change_class}">'
-            f'{change_text}'
-            f'</span>'
-            f'</span>'
+        ticker_string = (
+            " · ".join(ticker_items)
         )
 
 
-    ticker_string = (
-        " · ".join(ticker_items)
-    )
+        # Duplicate the content so the animation
+        # loops continuously.
+
+        ticker_html = (
+            '<div class="ticker-wrapper">'
+            '<div class="ticker-track">'
+
+            f'<div class="ticker-content">'
+            f'{ticker_string}'
+            f'</div>'
+
+            f'<div class="ticker-content">'
+            f'{ticker_string}'
+            f'</div>'
+
+            '</div>'
+            '</div>'
+        )
 
 
-    # Duplicate the content so the animation
-    # loops continuously.
+        st.markdown(
+            ticker_html,
+            unsafe_allow_html=True
+        )
 
-    ticker_html = (
-        '<div class="ticker-wrapper">'
-        '<div class="ticker-track">'
-
-        f'<div class="ticker-content">'
-        f'{ticker_string}'
-        f'</div>'
-
-        f'<div class="ticker-content">'
-        f'{ticker_string}'
-        f'</div>'
-
-        '</div>'
-        '</div>'
-    )
-
+    # =========================================================
+    # GLOBAL EQUITY MARKETS
+    # =========================================================
 
     st.markdown(
-        ticker_html,
+        '<div class="section-header">'
+        '<div class="section-header-title">'
+        'Global Equity Markets'
+        '</div>'
+        '<div class="section-header-accent">'
+        'Markets'
+        '</div>'
+        '</div>',
         unsafe_allow_html=True
     )
 
-# =========================================================
-# GLOBAL EQUITY MARKETS
-# =========================================================
 
-st.markdown(
-    '<div class="section-header">'
-    '<div class="section-header-title">'
-    'Global Equity Markets'
-    '</div>'
-    '<div class="section-header-accent">'
-    'Markets'
-    '</div>'
-    '</div>',
-    unsafe_allow_html=True
-)
+    for region, instruments in INDICES.items():
+
+        st.markdown(
+            f'<div class="region-title">{region}</div>',
+            unsafe_allow_html=True
+        )
+
+        market_data = get_market_data(instruments)
+
+        columns = st.columns(4)
+
+        for i, row in market_data.iterrows():
+
+            with columns[i % 4]:
+
+                value = row["value"]
+                change = row["change_pct"]
+
+                if pd.notna(value):
+
+                    st.metric(
+                        label=row["name"],
+                        value=f"{value:,.2f}",
+                        delta=(
+                            f"{change:+.2f}%"
+                            if pd.notna(change)
+                            else "N/A"
+                        )
+                    )
+
+                else:
+
+                    st.metric(
+                        label=row["name"],
+                        value="N/A"
+                    )
+
+        sources = sorted(market_data["source"].dropna().unique()) if not market_data.empty else []
+        if sources:
+            st.caption(f"Source: {', '.join(sources)}")
 
 
-for region, instruments in INDICES.items():
+    # =========================================================
+    # US TREASURY YIELDS
+    # =========================================================
+
+    st.divider()
 
     st.markdown(
-        f'<div class="region-title">{region}</div>',
+        '<div class="section-header">'
+        '<div class="section-header-title">'
+        'US Treasury Yields'
+        '</div>'
+        '<div class="section-header-accent">'
+        'Rates'
+        '</div>'
+        '</div>',
         unsafe_allow_html=True
     )
 
-    market_data = get_market_data(instruments)
+
+    treasury_data = get_treasury_data()
 
     columns = st.columns(4)
 
-    for i, row in market_data.iterrows():
+    for i, row in treasury_data.iterrows():
 
         with columns[i % 4]:
 
-            value = row["value"]
-            change = row["change_pct"]
+            if pd.notna(row["yield"]):
 
-            if pd.notna(value):
+                st.metric(
+                    label=f"US Treasury {row['maturity']}",
+                    value=f"{row['yield']:.2f}%",
+                    delta=(
+                        f"{row['change_bp']:+.1f} bp"
+                        if pd.notna(row["change_bp"])
+                        else "N/A"
+                    )
+                )
+
+            else:
+
+                st.metric(
+                    label=f"US Treasury {row['maturity']}",
+                    value="N/A"
+                )
+
+    sources = sorted(treasury_data["source"].dropna().unique()) if not treasury_data.empty else []
+    dates = sorted(treasury_data["date"].dropna().unique()) if not treasury_data.empty else []
+    if sources:
+        st.caption(f"Source: {', '.join(sources)} · {', '.join(dates)}")
+
+
+    # =========================================================
+    # YIELD CURVE
+    # =========================================================
+
+    st.subheader("Yield Curve")
+
+    yield_curve = create_yield_curve(
+        treasury_data
+    )
+
+    st.plotly_chart(
+        yield_curve,
+        use_container_width=True
+    )
+
+
+    # =========================================================
+    # KEY TREASURY SPREADS
+    # =========================================================
+
+    st.subheader("Key Treasury Spreads")
+
+    try:
+
+        yields = dict(
+            zip(
+                treasury_data["maturity"],
+                treasury_data["yield"]
+            )
+        )
+
+        spread_2s10s = (
+            yields["10Y"]
+            - yields["2Y"]
+        ) * 100
+
+        spread_5s30s = (
+            yields["30Y"]
+            - yields["5Y"]
+        ) * 100
+
+        columns = st.columns(2)
+
+        with columns[0]:
+
+            st.metric(
+                "2s10s",
+                f"{spread_2s10s:+.1f} bp"
+            )
+
+            st.caption(
+                "10Y Treasury yield minus 2Y Treasury yield"
+            )
+
+        with columns[1]:
+
+            st.metric(
+                "5s30s",
+                f"{spread_5s30s:+.1f} bp"
+            )
+
+            st.caption(
+                "30Y Treasury yield minus 5Y Treasury yield"
+            )
+
+    except Exception:
+
+        st.warning(
+            "Treasury spread data is currently unavailable."
+        )
+
+
+    # =========================================================
+    # COMMODITIES
+    # =========================================================
+
+    st.divider()
+
+    st.markdown(
+        '<div class="section-header">'
+        '<div class="section-header-title">'
+        'Major Commodities'
+        '</div>'
+        '<div class="section-header-accent">'
+        'Prices'
+        '</div>'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
+
+    commodity_data = get_commodity_data()
+
+    columns = st.columns(3)
+
+    for i, row in commodity_data.iterrows():
+
+        with columns[i % 3]:
+
+            if pd.notna(row["value"]):
 
                 st.metric(
                     label=row["name"],
-                    value=f"{value:,.2f}",
+                    value=f"{row['value']:,.2f}",
                     delta=(
-                        f"{change:+.2f}%"
-                        if pd.notna(change)
+                        f"{row['change_pct']:+.2f}%"
+                        if pd.notna(row["change_pct"])
                         else "N/A"
                     )
                 )
@@ -1501,924 +1687,753 @@ for region, instruments in INDICES.items():
                     value="N/A"
                 )
 
-    sources = sorted(market_data["source"].dropna().unique()) if not market_data.empty else []
+    sources = sorted(commodity_data["source"].dropna().unique()) if not commodity_data.empty else []
     if sources:
         st.caption(f"Source: {', '.join(sources)}")
 
 
-# =========================================================
-# US TREASURY YIELDS
-# =========================================================
+    # =========================================================
+    # ECONOMIC EVENTS
+    # =========================================================
 
-st.divider()
+    st.divider()
 
-st.markdown(
-    '<div class="section-header">'
-    '<div class="section-header-title">'
-    'US Treasury Yields'
-    '</div>'
-    '<div class="section-header-accent">'
-    'Rates'
-    '</div>'
-    '</div>',
-    unsafe_allow_html=True
-)
+    st.markdown(
+        '<div class="section-header">'
+        '<div class="section-header-title">'
+        'Economic Events'
+        '</div>'
+        '<div class="section-header-accent">'
+        'Macro'
+        '</div>'
+        '</div>',
+        unsafe_allow_html=True
+    )
 
 
-treasury_data = get_treasury_data()
+    economic_data = get_economic_calendar()
+    event_blocks = []
 
-columns = st.columns(4)
 
-for i, row in treasury_data.iterrows():
+    if economic_data.empty:
 
-    with columns[i % 4]:
-
-        if pd.notna(row["yield"]):
-
-            st.metric(
-                label=f"US Treasury {row['maturity']}",
-                value=f"{row['yield']:.2f}%",
-                delta=(
-                    f"{row['change_bp']:+.1f} bp"
-                    if pd.notna(row["change_bp"])
-                    else "N/A"
-                )
+        if economic_data.attrs.get("load_error"):
+            st.warning("The economic calendar feed is temporarily unavailable.")
+            st.button(
+                "Retry calendar",
+                key="retry_economic_calendar",
+                on_click=get_economic_calendar.clear,
             )
-
         else:
-
-            st.metric(
-                label=f"US Treasury {row['maturity']}",
-                value="N/A"
-            )
-
-sources = sorted(treasury_data["source"].dropna().unique()) if not treasury_data.empty else []
-dates = sorted(treasury_data["date"].dropna().unique()) if not treasury_data.empty else []
-if sources:
-    st.caption(f"Source: {', '.join(sources)} · {', '.join(dates)}")
-
-
-# =========================================================
-# YIELD CURVE
-# =========================================================
-
-st.subheader("Yield Curve")
-
-yield_curve = create_yield_curve(
-    treasury_data
-)
-
-st.plotly_chart(
-    yield_curve,
-    use_container_width=True
-)
-
-
-# =========================================================
-# KEY TREASURY SPREADS
-# =========================================================
-
-st.subheader("Key Treasury Spreads")
-
-try:
-
-    yields = dict(
-        zip(
-            treasury_data["maturity"],
-            treasury_data["yield"]
-        )
-    )
-
-    spread_2s10s = (
-        yields["10Y"]
-        - yields["2Y"]
-    ) * 100
-
-    spread_5s30s = (
-        yields["30Y"]
-        - yields["5Y"]
-    ) * 100
-
-    columns = st.columns(2)
-
-    with columns[0]:
-
-        st.metric(
-            "2s10s",
-            f"{spread_2s10s:+.1f} bp"
-        )
-
-        st.caption(
-            "10Y Treasury yield minus 2Y Treasury yield"
-        )
-
-    with columns[1]:
-
-        st.metric(
-            "5s30s",
-            f"{spread_5s30s:+.1f} bp"
-        )
-
-        st.caption(
-            "30Y Treasury yield minus 5Y Treasury yield"
-        )
-
-except Exception:
-
-    st.warning(
-        "Treasury spread data is currently unavailable."
-    )
-
-
-# =========================================================
-# COMMODITIES
-# =========================================================
-
-st.divider()
-
-st.markdown(
-    '<div class="section-header">'
-    '<div class="section-header-title">'
-    'Major Commodities'
-    '</div>'
-    '<div class="section-header-accent">'
-    'Prices'
-    '</div>'
-    '</div>',
-    unsafe_allow_html=True
-)
-
-
-commodity_data = get_commodity_data()
-
-columns = st.columns(3)
-
-for i, row in commodity_data.iterrows():
-
-    with columns[i % 3]:
-
-        if pd.notna(row["value"]):
-
-            st.metric(
-                label=row["name"],
-                value=f"{row['value']:,.2f}",
-                delta=(
-                    f"{row['change_pct']:+.2f}%"
-                    if pd.notna(row["change_pct"])
-                    else "N/A"
-                )
-            )
-
-        else:
-
-            st.metric(
-                label=row["name"],
-                value="N/A"
-            )
-
-sources = sorted(commodity_data["source"].dropna().unique()) if not commodity_data.empty else []
-if sources:
-    st.caption(f"Source: {', '.join(sources)}")
-
-
-# =========================================================
-# ECONOMIC EVENTS
-# =========================================================
-
-st.divider()
-
-st.markdown(
-    '<div class="section-header">'
-    '<div class="section-header-title">'
-    'Economic Events'
-    '</div>'
-    '<div class="section-header-accent">'
-    'Macro'
-    '</div>'
-    '</div>',
-    unsafe_allow_html=True
-)
-
-
-economic_data = get_economic_calendar()
-event_blocks = []
-
-
-if economic_data.empty:
-
-    st.warning(
-        "Economic calendar data is currently unavailable."
-    )
-
-else:
-
-    # -----------------------------------------------------
-    # FILTERS
-    # -----------------------------------------------------
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-
-        impact_options = [
-            "All",
-            "high",
-            "medium",
-            "low"
-        ]
-
-        selected_impact = st.selectbox(
-            "Impact",
-            impact_options,
-            key="economic_impact"
-        )
-
-    with col2:
-
-        categories = [
-            "All"
-        ] + sorted(
-            economic_data["category"]
-            .dropna()
-            .unique()
-            .tolist()
-        )
-
-        selected_category = st.selectbox(
-            "Category",
-            categories,
-            key="economic_category"
-        )
-
-
-    # -----------------------------------------------------
-    # APPLY FILTERS
-    # -----------------------------------------------------
-
-    filtered_data = economic_data.copy()
-
-
-    if selected_impact != "All":
-
-        filtered_data = filtered_data[
-            filtered_data["impact"]
-            .fillna("")
-            .str.lower()
-            == selected_impact
-        ]
-
-
-    if selected_category != "All":
-
-        filtered_data = filtered_data[
-            filtered_data["category"]
-            == selected_category
-        ]
-
-
-    # -----------------------------------------------------
-    # SORT
-    # -----------------------------------------------------
-
-    filtered_data = filtered_data.sort_values(
-        by=[
-            "date",
-            "time_et"
-        ],
-        na_position="last"
-    )
-
-
-    # -----------------------------------------------------
-    # SHOW / HIDE STATE
-    # -----------------------------------------------------
-
-    if "show_all_events" not in st.session_state:
-
-        st.session_state.show_all_events = False
-
-
-    # -----------------------------------------------------
-    # FIVE EVENTS BY DEFAULT
-    # -----------------------------------------------------
-
-    if st.session_state.show_all_events:
-
-        events_to_display = filtered_data
+            st.info("No major economic events are scheduled for this week.")
 
     else:
 
-        events_to_display = filtered_data.head(5)
+        # -----------------------------------------------------
+        # FILTERS
+        # -----------------------------------------------------
 
+        col1, col2 = st.columns(2)
 
-   # -----------------------------------------------------
-    # DISPLAY EVENTS
-    # -----------------------------------------------------
+        with col1:
 
-    for _, row in events_to_display.iterrows():
+            impact_options = [
+                "All",
+                "high",
+                "medium",
+                "low"
+            ]
 
-        event_date = row["date"]
-
-        event_time = row["time_et"]
-
-        if (
-            pd.isna(event_time)
-            or event_time is None
-            or str(event_time).strip() == ""
-        ):
-
-            event_time = "All day"
-
-
-        impact = (
-            str(row["impact"]).upper()
-            if pd.notna(row["impact"])
-            else "N/A"
-        )
-
-
-        event_name = (
-            str(row["event"])
-            if pd.notna(row["event"])
-            else "Economic Event"
-        )
-
-
-        title = (
-            str(row["title"])
-            if pd.notna(row["title"])
-            else ""
-        )
-
-
-        consensus = (
-            str(row["consensus"])
-            if pd.notna(row["consensus"])
-            else "—"
-        )
-
-
-        previous = (
-            str(row["previous"])
-            if pd.notna(row["previous"])
-            else "—"
-        )
-
-
-        actual = (
-            str(row["actual"])
-            if pd.notna(row["actual"])
-            else "—"
-        )
-
-
-        event_url = (
-            str(row["source_url"])
-            if "source_url" in row.index
-            and pd.notna(row["source_url"])
-            else ""
-        )
-
-
-        # -------------------------------------------------
-        # EVENT HEADLINE LINK
-        # -------------------------------------------------
-
-        if event_url:
-
-            event_name_html = (
-                f'<a '
-                f'class="economic-event-link" '
-                f'href="{event_url}" '
-                f'target="_blank" '
-                f'rel="noopener noreferrer">'
-                f'{event_name}'
-                f'</a>'
+            selected_impact = st.selectbox(
+                "Impact",
+                impact_options,
+                key="economic_impact"
             )
 
-        else:
+        with col2:
 
-            event_name_html = (
-                f'<span class="economic-event-link">'
-                f'{event_name}'
-                f'</span>'
+            categories = [
+                "All"
+            ] + sorted(
+                economic_data["category"]
+                .dropna()
+                .unique()
+                .tolist()
+            )
+
+            selected_category = st.selectbox(
+                "Category",
+                categories,
+                key="economic_category"
             )
 
 
-        # -------------------------------------------------
-        # BUILD EVENT
-        # -------------------------------------------------
+        # -----------------------------------------------------
+        # APPLY FILTERS
+        # -----------------------------------------------------
 
-        event_html = (
+        filtered_data = economic_data.copy()
 
-            '<div class="economic-event">'
 
-            '<div class="economic-event-top">'
+        if selected_impact != "All":
 
-            f'<div class="economic-event-date">'
-            f'{event_date}'
-            f'<span>{event_time}</span>'
-            f'</div>'
+            filtered_data = filtered_data[
+                filtered_data["impact"]
+                .fillna("")
+                .str.lower()
+                == selected_impact
+            ]
 
-            f'<div class="economic-event-name">'
-            f'{event_name_html}'
 
-            f'<div class="economic-event-title">'
-            f'{title}'
-            f'</div>'
+        if selected_category != "All":
 
-            f'</div>'
+            filtered_data = filtered_data[
+                filtered_data["category"]
+                == selected_category
+            ]
 
-            f'<div class="economic-event-impact" style="color:#111111 !important; opacity:1; -webkit-text-fill-color:#111111;">'
-            f'{impact}'
-            f'</div>'
 
-            '</div>'
+        # -----------------------------------------------------
+        # SORT
+        # -----------------------------------------------------
 
-            '<div class="economic-event-details">'
-
-            f'<div>'
-            f'<span>CONSENSUS</span>'
-            f'<strong>{consensus}</strong>'
-            f'</div>'
-
-            f'<div>'
-            f'<span>PREVIOUS</span>'
-            f'<strong>{previous}</strong>'
-            f'</div>'
-
-            f'<div>'
-            f'<span>ACTUAL</span>'
-            f'<strong>{actual}</strong>'
-            f'</div>'
-
-            '</div>'
-
-            '</div>'
+        filtered_data = filtered_data.sort_values(
+            by=[
+                "date",
+                "time_et"
+            ],
+            na_position="last"
         )
 
 
-        event_blocks.append(event_html)
+        # -----------------------------------------------------
+        # SHOW / HIDE STATE
+        # -----------------------------------------------------
+
+        if "show_all_events" not in st.session_state:
+
+            st.session_state.show_all_events = False
 
 
-# -------------------------------------------------
-# RENDER ALL EVENTS TOGETHER
-# -------------------------------------------------
+        # -----------------------------------------------------
+        # FIVE EVENTS BY DEFAULT
+        # -----------------------------------------------------
 
-if event_blocks:
+        if st.session_state.show_all_events:
 
-    st.markdown(
-        "".join(event_blocks),
-        unsafe_allow_html=True
-    )
-    # -----------------------------------------------------
-    # SHOW MORE / SHOW LESS
-    # -----------------------------------------------------
-
-    if len(filtered_data) > 5:
-
-        if not st.session_state.show_all_events:
-
-            if st.button(
-                f"Show more ({len(filtered_data) - 5} additional events)",
-                use_container_width=True,
-                key="show_more_economic_events"
-            ):
-
-                st.session_state.show_all_events = True
-
-                st.rerun()
+            events_to_display = filtered_data
 
         else:
 
-            if st.button(
-                "Show less",
-                use_container_width=True,
-                key="show_less_economic_events"
+            events_to_display = filtered_data.head(5)
+
+
+       # -----------------------------------------------------
+        # DISPLAY EVENTS
+        # -----------------------------------------------------
+
+        for _, row in events_to_display.iterrows():
+
+            event_date = row["date"]
+
+            event_time = row["time_et"]
+
+            if (
+                pd.isna(event_time)
+                or event_time is None
+                or str(event_time).strip() == ""
             ):
 
-                st.session_state.show_all_events = False
-
-                st.rerun()
+                event_time = "All day"
 
 
-# =========================================================
-# NEWS
-# =========================================================
-
-st.divider()
-
-st.markdown(
-    '<div class="section-header">'
-    '<div class="section-header-title">'
-    'News'
-    '</div>'
-    '<div class="section-header-accent">'
-    'The Morning Brief'
-    '</div>'
-    '</div>',
-    unsafe_allow_html=True
-)
+            impact = (
+                str(row["impact"]).upper()
+                if pd.notna(row["impact"])
+                else "N/A"
+            )
 
 
-news_data = get_news()
+            event_name = (
+                str(row["event"])
+                if pd.notna(row["event"])
+                else "Economic Event"
+            )
 
 
-if news_data.empty:
-
-    st.warning(
-        "News data is currently unavailable."
-    )
-
-else:
-
-    news_categories = [
-        "Markets",
-        "Macro & Central Banks",
-        "Investment Banking & M&A",
-        "Technology",
-        "Energy & Commodities",
-        "Financial Services",
-        "Miscellaneous"
-    ]
+            title = (
+                str(row["title"])
+                if pd.notna(row["title"])
+                else ""
+            )
 
 
-    # =====================================================
-    # NEWS DISPLAY FUNCTION
-    # =====================================================
-
-    def display_news_section(
-        category,
-        data
-    ):
-
-        category_data = data[
-            data["category"]
-            == category
-        ].copy()
+            consensus = (
+                str(row["consensus"])
+                if pd.notna(row["consensus"])
+                else "—"
+            )
 
 
-        if category_data.empty:
+            previous = (
+                str(row["previous"])
+                if pd.notna(row["previous"])
+                else "—"
+            )
 
-            return
 
+            actual = (
+                str(row["actual"])
+                if pd.notna(row["actual"])
+                else "—"
+            )
+
+
+            event_url = (
+                str(row["source_url"])
+                if "source_url" in row.index
+                and pd.notna(row["source_url"])
+                else ""
+            )
+
+
+            # -------------------------------------------------
+            # EVENT HEADLINE LINK
+            # -------------------------------------------------
+
+            if event_url:
+
+                event_name_html = (
+                    f'<a '
+                    f'class="economic-event-link" '
+                    f'href="{event_url}" '
+                    f'target="_blank" '
+                    f'rel="noopener noreferrer">'
+                    f'{event_name}'
+                    f'</a>'
+                )
+
+            else:
+
+                event_name_html = (
+                    f'<span class="economic-event-link">'
+                    f'{event_name}'
+                    f'</span>'
+                )
+
+
+            # -------------------------------------------------
+            # BUILD EVENT
+            # -------------------------------------------------
+
+            event_html = (
+
+                '<div class="economic-event">'
+
+                '<div class="economic-event-top">'
+
+                f'<div class="economic-event-date">'
+                f'{event_date}'
+                f'<span>{event_time}</span>'
+                f'</div>'
+
+                f'<div class="economic-event-name">'
+                f'{event_name_html}'
+
+                f'<div class="economic-event-title">'
+                f'{title}'
+                f'</div>'
+
+                f'</div>'
+
+                f'<div class="economic-event-impact" style="color:#111111 !important; opacity:1; -webkit-text-fill-color:#111111;">'
+                f'{impact}'
+                f'</div>'
+
+                '</div>'
+
+                '<div class="economic-event-details">'
+
+                f'<div>'
+                f'<span>CONSENSUS</span>'
+                f'<strong>{consensus}</strong>'
+                f'</div>'
+
+                f'<div>'
+                f'<span>PREVIOUS</span>'
+                f'<strong>{previous}</strong>'
+                f'</div>'
+
+                f'<div>'
+                f'<span>ACTUAL</span>'
+                f'<strong>{actual}</strong>'
+                f'</div>'
+
+                '</div>'
+
+                '</div>'
+            )
+
+
+            event_blocks.append(event_html)
+
+
+    # -------------------------------------------------
+    # RENDER ALL EVENTS TOGETHER
+    # -------------------------------------------------
+
+    if event_blocks:
 
         st.markdown(
-            f'<div class="region-title">{category}</div>',
+            "".join(event_blocks),
             unsafe_allow_html=True
         )
+        # -----------------------------------------------------
+        # SHOW MORE / SHOW LESS
+        # -----------------------------------------------------
+
+        if len(filtered_data) > 5:
+
+            if not st.session_state.show_all_events:
+
+                if st.button(
+                    f"Show more ({len(filtered_data) - 5} additional events)",
+                    use_container_width=True,
+                    key="show_more_economic_events"
+                ):
+
+                    st.session_state.show_all_events = True
+
+                    st.rerun()
+
+            else:
+
+                if st.button(
+                    "Show less",
+                    use_container_width=True,
+                    key="show_less_economic_events"
+                ):
+
+                    st.session_state.show_all_events = False
+
+                    st.rerun()
+
+elif selected_view == "News":
+    # NEWS
+    # =========================================================
+
+    st.divider()
+
+    st.markdown(
+        '<div class="section-header">'
+        '<div class="section-header-title">'
+        'News'
+        '</div>'
+        '<div class="section-header-accent">'
+        'The Morning Brief'
+        '</div>'
+        '</div>',
+        unsafe_allow_html=True
+    )
 
 
-        # -------------------------------------------------
-        # SESSION STATE KEYS
-        # -------------------------------------------------
+    news_data = get_news()
 
-        category_key = (
-            category
-            .lower()
-            .replace(" ", "_")
-            .replace("&", "and")
+
+    if news_data.empty:
+
+        st.warning(
+            "News data is currently unavailable."
         )
 
-        page_key = (
-            f"news_page_{category_key}"
-        )
+    else:
 
-
-        if page_key not in st.session_state:
-
-            st.session_state[
-                page_key
-            ] = 1
-
-
-        page_size = 5
-
-
-        # -------------------------------------------------
-        # ALL STORIES AVAILABLE THROUGH PAGINATION
-        # -------------------------------------------------
-
-        visible_data = category_data.copy()
-
-        # -------------------------------------------------
-        # TOTAL PAGES
-        # -------------------------------------------------
-
-        total_pages = max(
-            1,
-            (
-                len(visible_data)
-                + page_size
-                - 1
-            )
-            // page_size
-        )
-
-
-        if (
-            st.session_state[page_key]
-            > total_pages
-        ):
-
-            st.session_state[
-                page_key
-            ] = total_pages
-
-
-        current_page = (
-            st.session_state[
-                page_key
-            ]
-        )
-
-
-        start = (
-            current_page - 1
-        ) * page_size
-
-
-        end = (
-            start
-            + page_size
-        )
-
-
-        page_data = visible_data.iloc[
-            start:end
+        news_categories = [
+            "Markets",
+            "Macro & Central Banks",
+            "Investment Banking & M&A",
+            "Technology",
+            "Energy & Commodities",
+            "Financial Services",
+            "Miscellaneous"
         ]
 
 
-        # -------------------------------------------------
-        # DISPLAY STORIES
-        # -------------------------------------------------
+        # =====================================================
+        # NEWS DISPLAY FUNCTION
+        # =====================================================
 
-        for _, row in page_data.iterrows():
+        def display_news_section(
+            category,
+            data
+        ):
 
-            title = row["title"]
+            category_data = data[
+                data["category"]
+                == category
+            ].copy()
 
-            url = row["url"]
 
-            source = row["source"]
+            if category_data.empty:
 
-            description = row["description"]
+                return
 
-            published = row["published"]
+
+            st.markdown(
+                f'<div class="region-title">{category}</div>',
+                unsafe_allow_html=True
+            )
 
 
             # -------------------------------------------------
-            # PUBLICATION TIME
+            # SESSION STATE KEYS
             # -------------------------------------------------
 
-            if pd.notna(published):
+            category_key = (
+                category
+                .lower()
+                .replace(" ", "_")
+                .replace("&", "and")
+            )
 
-                try:
+            page_key = (
+                f"news_page_{category_key}"
+            )
+
+
+            if page_key not in st.session_state:
+
+                st.session_state[
+                    page_key
+                ] = 1
+
+
+            page_size = 5
+
+
+            # -------------------------------------------------
+            # ALL STORIES AVAILABLE THROUGH PAGINATION
+            # -------------------------------------------------
+
+            visible_data = category_data.copy()
+
+            # -------------------------------------------------
+            # TOTAL PAGES
+            # -------------------------------------------------
+
+            total_pages = max(
+                1,
+                (
+                    len(visible_data)
+                    + page_size
+                    - 1
+                )
+                // page_size
+            )
+
+
+            if (
+                st.session_state[page_key]
+                > total_pages
+            ):
+
+                st.session_state[
+                    page_key
+                ] = total_pages
+
+
+            current_page = (
+                st.session_state[
+                    page_key
+                ]
+            )
+
+
+            start = (
+                current_page - 1
+            ) * page_size
+
+
+            end = (
+                start
+                + page_size
+            )
+
+
+            page_data = visible_data.iloc[
+                start:end
+            ]
+
+
+            # -------------------------------------------------
+            # DISPLAY STORIES
+            # -------------------------------------------------
+
+            for _, row in page_data.iterrows():
+
+                title = row["title"]
+
+                url = row["url"]
+
+                source = row["source"]
+
+                description = row["description"]
+
+                published = row["published"]
+
+
+                # -------------------------------------------------
+                # PUBLICATION TIME
+                # -------------------------------------------------
+
+                if pd.notna(published):
+
+                    try:
+
+                        published_text = (
+                            published.strftime(
+                                "%b %d, %Y · %I:%M %p UTC"
+                            )
+                        )
+
+                    except Exception:
+
+                        published_text = str(
+                            published
+                        )
+
+                else:
 
                     published_text = (
-                        published.strftime(
-                            "%b %d, %Y · %I:%M %p UTC"
-                        )
+                        "Publication time unavailable"
                     )
 
-                except Exception:
 
-                    published_text = str(
-                        published
-                    )
-
-            else:
-
-                published_text = (
-                    "Publication time unavailable"
-                )
-
-
-            # -------------------------------------------------
-            # NEWS CARD
-            # -------------------------------------------------
-
-            st.markdown(
-                '<div class="news-card">',
-                unsafe_allow_html=True
-            )
-
-
-            # -------------------------------------------------
-            # CLICKABLE HEADLINE
-            # -------------------------------------------------
-
-            if url:
+                # -------------------------------------------------
+                # NEWS CARD
+                # -------------------------------------------------
 
                 st.markdown(
-                    f'<a class="news-headline" href="{url}" target="_blank">{title}</a>',
-                    unsafe_allow_html=True
-                )
-
-            else:
-
-                st.markdown(
-                    f'<div class="news-headline">{title}</div>',
+                    '<div class="news-card">',
                     unsafe_allow_html=True
                 )
 
 
-            # -------------------------------------------------
-            # SOURCE / TIME
-            # -------------------------------------------------
+                # -------------------------------------------------
+                # CLICKABLE HEADLINE
+                # -------------------------------------------------
 
-            st.markdown(
-                f'<div class="news-meta">'
-                f'{source} · {published_text}'
-                f'</div>',
-                unsafe_allow_html=True
-            )
+                if url:
 
+                    st.markdown(
+                        f'<a class="news-headline" href="{url}" target="_blank">{title}</a>',
+                        unsafe_allow_html=True
+                    )
 
-            # -------------------------------------------------
-            # DESCRIPTION
-            # -------------------------------------------------
+                else:
 
-            if description:
-
-                description_text = str(
-                    description
-                )
-
-
-                if len(description_text) > 280:
-
-                    description_text = (
-                        description_text[:280]
-                        + "..."
+                    st.markdown(
+                        f'<div class="news-headline">{title}</div>',
+                        unsafe_allow_html=True
                     )
 
 
+                # -------------------------------------------------
+                # SOURCE / TIME
+                # -------------------------------------------------
+
                 st.markdown(
-                    f'<div class="news-description">'
-                    f'{description_text}'
+                    f'<div class="news-meta">'
+                    f'{source} · {published_text}'
                     f'</div>',
                     unsafe_allow_html=True
                 )
 
 
-            st.markdown(
-                '</div>',
-                unsafe_allow_html=True
-            )
+                # -------------------------------------------------
+                # DESCRIPTION
+                # -------------------------------------------------
 
+                if description:
 
-        # -------------------------------------------------
-        # PAGINATION
-        # -------------------------------------------------
-
-        if total_pages > 1:
-
-            max_visible_pages = 6
-
-            # Determine which page numbers to display
-            if total_pages <= max_visible_pages:
-
-                page_numbers = list(
-                    range(1, total_pages + 1)
-                )
-
-            elif current_page <= 3:
-
-                page_numbers = list(
-                    range(1, max_visible_pages + 1)
-                )
-
-            elif current_page >= total_pages - 2:
-
-                page_numbers = list(
-                    range(
-                        total_pages - max_visible_pages + 1,
-                        total_pages + 1
+                    description_text = str(
+                        description
                     )
+
+
+                    if len(description_text) > 280:
+
+                        description_text = (
+                            description_text[:280]
+                            + "..."
+                        )
+
+
+                    st.markdown(
+                        f'<div class="news-description">'
+                        f'{description_text}'
+                        f'</div>',
+                        unsafe_allow_html=True
+                    )
+
+
+                st.markdown(
+                    '</div>',
+                    unsafe_allow_html=True
                 )
 
-            else:
 
-                page_numbers = list(
-                    range(
-                        current_page - 2,
-                        current_page + 4
+            # -------------------------------------------------
+            # PAGINATION
+            # -------------------------------------------------
+
+            if total_pages > 1:
+
+                max_visible_pages = 6
+
+                # Determine which page numbers to display
+                if total_pages <= max_visible_pages:
+
+                    page_numbers = list(
+                        range(1, total_pages + 1)
                     )
+
+                elif current_page <= 3:
+
+                    page_numbers = list(
+                        range(1, max_visible_pages + 1)
+                    )
+
+                elif current_page >= total_pages - 2:
+
+                    page_numbers = list(
+                        range(
+                            total_pages - max_visible_pages + 1,
+                            total_pages + 1
+                        )
+                    )
+
+                else:
+
+                    page_numbers = list(
+                        range(
+                            current_page - 2,
+                            current_page + 4
+                        )
+                    )
+
+
+                # Previous + page numbers + next
+                pagination_columns = st.columns(
+                    len(page_numbers) + 2
                 )
 
 
-            # Previous + page numbers + next
-            pagination_columns = st.columns(
-                len(page_numbers) + 2
-            )
+                # -------------------------------------------------
+                # PREVIOUS
+                # -------------------------------------------------
 
-
-            # -------------------------------------------------
-            # PREVIOUS
-            # -------------------------------------------------
-
-            with pagination_columns[0]:
-
-                if st.button(
-                    "‹",
-                    key=f"{page_key}_prev",
-                    disabled=(
-                        current_page == 1
-                    )
-                ):
-
-                    st.session_state[
-                        page_key
-                    ] -= 1
-
-                    st.rerun()
-
-
-            # -------------------------------------------------
-            # PAGE NUMBERS
-            # -------------------------------------------------
-
-            for index, page_number in enumerate(
-                page_numbers,
-                start=1
-            ):
-
-                with pagination_columns[index]:
+                with pagination_columns[0]:
 
                     if st.button(
-                        str(page_number),
-                        key=(
-                            f"{page_key}_"
-                            f"{page_number}"
-                        ),
-                        type=(
-                            "primary"
-                            if page_number == current_page
-                            else "secondary"
+                        "‹",
+                        key=f"{page_key}_prev",
+                        disabled=(
+                            current_page == 1
                         )
                     ):
 
                         st.session_state[
                             page_key
-                        ] = page_number
+                        ] -= 1
 
                         st.rerun()
 
 
-            # -------------------------------------------------
-            # NEXT
-            # -------------------------------------------------
+                # -------------------------------------------------
+                # PAGE NUMBERS
+                # -------------------------------------------------
 
-            with pagination_columns[-1]:
-
-                if st.button(
-                    "›",
-                    key=f"{page_key}_next",
-                    disabled=(
-                        current_page == total_pages
-                    )
+                for index, page_number in enumerate(
+                    page_numbers,
+                    start=1
                 ):
 
-                    st.session_state[
-                        page_key
-                    ] += 1
+                    with pagination_columns[index]:
 
-                    st.rerun()
+                        if st.button(
+                            str(page_number),
+                            key=(
+                                f"{page_key}_"
+                                f"{page_number}"
+                            ),
+                            type=(
+                                "primary"
+                                if page_number == current_page
+                                else "secondary"
+                            )
+                        ):
 
+                            st.session_state[
+                                page_key
+                            ] = page_number
 
-
-        st.markdown(
-            "<br>",
-            unsafe_allow_html=True
-        )
-
-
-    # =====================================================
-    # DISPLAY NEWS CATEGORIES
-    # =====================================================
-
-    for category in news_categories:
-
-        display_news_section(
-            category,
-            news_data
-        )
+                            st.rerun()
 
 
-# =========================================================
-# RAW MARKET DATA
-# =========================================================
+                # -------------------------------------------------
+                # NEXT
+                # -------------------------------------------------
 
-with st.expander("View market data"):
+                with pagination_columns[-1]:
 
-    market_data_display = market_data.style.set_properties(
-        **{"background-color": "#FFFFFF", "color": "#111111"}
-    ).set_table_styles([
-        {"selector": "th", "props": [("background-color", "#F0F0F0"), ("color", "#111111")]},
-        {"selector": "td", "props": [("background-color", "#FFFFFF"), ("color", "#111111")]},
-    ])
+                    if st.button(
+                        "›",
+                        key=f"{page_key}_next",
+                        disabled=(
+                            current_page == total_pages
+                        )
+                    ):
 
-    st.dataframe(market_data_display, use_container_width=True)
+                        st.session_state[
+                            page_key
+                        ] += 1
+
+                        st.rerun()
+
+
+
+            st.markdown(
+                "<br>",
+                unsafe_allow_html=True
+            )
+
+
+        # =====================================================
+        # DISPLAY NEWS CATEGORIES
+        # =====================================================
+
+        for category in news_categories:
+
+            display_news_section(
+                category,
+                news_data
+            )
+
+if selected_view == "Markets":
+    # RAW MARKET DATA
+    # =========================================================
+
+    with st.expander("View market data"):
+
+        market_data_display = market_data.style.set_properties(
+            **{"background-color": "#FFFFFF", "color": "#111111"}
+        ).set_table_styles([
+            {"selector": "th", "props": [("background-color", "#F0F0F0"), ("color", "#111111")]},
+            {"selector": "td", "props": [("background-color", "#FFFFFF"), ("color", "#111111")]},
+        ])
+
+        st.table(market_data_display, width="stretch")
 
 
 st.markdown(

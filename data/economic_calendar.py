@@ -1,3 +1,5 @@
+import logging
+
 import requests
 import pandas as pd
 import streamlit as st
@@ -454,6 +456,7 @@ def get_economic_calendar():
 
     except Exception as e:
 
-        st.warning(f"Economic calendar data is temporarily unavailable: {e}")
-
-        return pd.DataFrame()
+        logging.exception("Economic calendar request failed")
+        empty_data = pd.DataFrame()
+        empty_data.attrs["load_error"] = True
+        return empty_data
