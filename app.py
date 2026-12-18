@@ -1011,14 +1011,18 @@ button[kind="secondary"] {
    MAIN SECTION SELECTOR
    ===================================================== */
 
-[data-testid="stSegmentedControl"] {
+[data-testid="stButtonGroup"] {
     width: min(100%, 420px) !important;
     margin-inline: auto !important;
 }
 
-[data-testid="stSegmentedControl"] label,
-[data-testid="stSegmentedControl"] [data-testid="stWidgetLabel"],
-[data-testid="stSegmentedControl"] [data-testid="stWidgetLabel"] p {
+[data-testid="stButtonGroup"] [data-testid="stWidgetLabel"] {
+    width: 100% !important;
+    justify-content: center !important;
+}
+
+[data-testid="stButtonGroup"] [data-testid="stWidgetLabel"],
+[data-testid="stButtonGroup"] [data-testid="stWidgetLabel"] p {
     color: #111111 !important;
     -webkit-text-fill-color: #111111 !important;
     opacity: 1 !important;
@@ -1027,19 +1031,11 @@ button[kind="secondary"] {
     text-align: center !important;
 }
 
-[data-testid="stSegmentedControl"] [role="radiogroup"] {
-    background: #FFFFFF !important;
-    border: 1px solid #111111 !important;
-    border-radius: 10px !important;
-    gap: 0 !important;
-    overflow: hidden;
-}
-
-[data-testid="stSegmentedControl"] [role="radio"] {
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"] {
     min-height: 3.25rem !important;
+    padding-inline: 1.5rem !important;
     background: #FFFFFF !important;
-    border: 0 !important;
-    border-radius: 0 !important;
+    border-color: #111111 !important;
     box-shadow: none !important;
     color: #111111 !important;
     -webkit-text-fill-color: #111111 !important;
@@ -1047,23 +1043,25 @@ button[kind="secondary"] {
     font-weight: 600 !important;
 }
 
-[data-testid="stSegmentedControl"] [role="radio"]:hover,
-[data-testid="stSegmentedControl"] [role="radio"]:hover * {
-    background: #F0F0F0 !important;
-    color: #111111 !important;
-    -webkit-text-fill-color: #111111 !important;
-}
-
-[data-testid="stSegmentedControl"] [role="radio"][aria-checked="true"],
-[data-testid="stSegmentedControl"] [role="radio"][aria-checked="true"] * {
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"][data-selected],
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"][data-selected] * {
     background: #111111 !important;
+    border-color: #111111 !important;
     color: #FFFFFF !important;
     -webkit-text-fill-color: #FFFFFF !important;
 }
 
-[data-testid="stSegmentedControl"] [role="radio"]:focus-visible {
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"]:not([data-selected]),
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"]:not([data-selected]) * {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    -webkit-text-fill-color: #111111 !important;
+}
+
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"][data-focus-visible] {
     outline: 2px solid #111111 !important;
     outline-offset: -3px !important;
+    box-shadow: none !important;
 }
 
 
