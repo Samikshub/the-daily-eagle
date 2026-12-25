@@ -51,13 +51,6 @@ NEWS_SOURCES = {
     "business": [
 
         {
-            "name": "Morning Brew",
-            "type": "rss",
-            "url": None,
-            "priority": 4,
-        },
-
-        {
             "name": "Forbes Business",
             "type": "rss",
             "url": "https://www.forbes.com/business/feed/",
@@ -137,13 +130,6 @@ NEWS_SOURCES = {
     # ========================================================
 
     "misc": [
-
-        {
-            "name": "Morning Brew",
-            "type": "rss",
-            "url": None,
-            "priority": 4,
-        },
 
         {
             "name": "BBC Business",
