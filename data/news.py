@@ -1,4 +1,5 @@
 import re
+import math
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
@@ -89,6 +90,44 @@ FINANCE_KEYWORDS = [
     "venture capital",
     "hedge fund",
 ]
+
+# Headline signals for consequential developments. These are intentionally
+# explicit phrases so generic finance wording does not look like major news.
+TOP_IMPACT_SIGNALS = {
+    "central_bank_decision": (
+        3.0,
+        ("rate decision", "rate hike", "rate cut", "holds rates", "raises rates",
+         "cuts rates", "central bank policy", "emergency meeting"),
+    ),
+    "economic_release": (
+        2.5,
+        ("inflation rate", "consumer price index", "producer price index", "jobs report",
+         "payrolls", "unemployment rate", "gdp growth", "economic growth", "retail sales"),
+    ),
+    "market_wide_move": (
+        2.5,
+        ("market selloff", "markets sell off", "stocks plunge", "stocks tumble",
+         "stocks rally", "market rally", "record high", "record low", "trading halt"),
+    ),
+    "major_corporate_event": (
+        1.8,
+        ("earnings forecast", "profit warning", "cuts forecast", "raises forecast",
+         "files for bankruptcy", "chapter 11", "agrees to acquire", "takeover bid",
+         "merger agreement", "initial public offering", "mass layoffs"),
+    ),
+    "commodity_supply": (
+        1.5,
+        ("opec", "oil supply", "production cut", "supply disruption", "pipeline shutdown",
+         "strait of hormuz", "natural gas prices"),
+    ),
+}
+
+EVENT_TITLE_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "after", "amid", "before", "by", "for",
+    "from", "in", "into", "is", "its", "of", "on", "over", "the", "to", "with",
+    "market", "markets", "stock", "stocks", "share", "shares", "bond", "bonds",
+    "investor", "investors", "says", "said", "show", "why", "what", "how",
+}
 
 
 # =========================================================
@@ -306,6 +345,30 @@ def clean_text(text):
     return text.strip()
 
 
+def get_scan_line(description, title="", max_chars=240):
+    """Return a short, source-written first sentence for scanning a story."""
+    text = clean_text(description)
+    if not text:
+        return ""
+
+    text = re.sub(r"\s*\(Source:\s*[^)]*\)", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s+", " ", text).strip()
+    first_sentence = re.split(
+        r"(?<=[.!?])\s+(?=[A-Z0-9\"“])",
+        text,
+        maxsplit=1,
+    )[0].strip()
+
+    if not first_sentence or normalize_title(first_sentence) == normalize_title(title):
+        return ""
+
+    if len(first_sentence) > max_chars:
+        shortened = first_sentence[:max_chars].rsplit(" ", 1)[0].rstrip(" ,;:")
+        first_sentence = f"{shortened}…"
+
+    return first_sentence
+
+
 def normalize_title(title):
 
     title = clean_text(title).lower()
@@ -466,12 +529,12 @@ def calculate_finance_score(
         f" {title} {description} "
     ).lower()
 
-    score = 0
-
-    for keyword in FINANCE_KEYWORDS:
-
-        if keyword in text:
-            score += 1
+    # Cap the keyword contribution so a long description cannot dominate
+    # the ordering simply by repeating financial terms.
+    score = min(
+        4,
+        sum(keyword in text for keyword in FINANCE_KEYWORDS),
+    )
 
     # Finance-specific feeds get
     # a small relevance boost.
@@ -690,22 +753,36 @@ def calculate_recency_score(
         now - published
     ).total_seconds() / 3600
 
-    if age_hours <= 6:
-        return 5
+    # Smooth decay avoids sharp ranking cliffs at arbitrary age thresholds.
+    # A story's freshness influence halves roughly every 24 hours.
+    age_hours = max(0, age_hours)
+    return 4 * math.exp(-math.log(2) * age_hours / 24)
 
-    if age_hours <= 12:
-        return 4
 
-    if age_hours <= 24:
-        return 3
+def calculate_impact_score(title):
+    """Score explicit high-impact event language in the headline."""
+    headline = clean_text(title).lower()
+    return sum(
+        weight
+        for weight, terms in TOP_IMPACT_SIGNALS.values()
+        if any(term in headline for term in terms)
+    )
 
-    if age_hours <= 48:
-        return 2
 
-    if age_hours <= 72:
-        return 1
+def same_news_event(first_title, second_title):
+    """Conservatively identify headlines that describe the same event."""
+    def tokens(title):
+        return {
+            token for token in re.findall(r"[a-z0-9]+", clean_text(title).lower())
+            if len(token) > 2 and token not in EVENT_TITLE_STOPWORDS
+        }
 
-    return 0
+    first = tokens(first_title)
+    second = tokens(second_title)
+    shared = len(first & second)
+    if shared < 2:
+        return False
+    return shared / min(len(first), len(second)) >= 0.65
 
 
 # =========================================================
@@ -715,23 +792,20 @@ def calculate_recency_score(
 def calculate_rank_score(
     row
 ):
+    relevance = row["category_relevance_score"]
+    source_confidence = min(float(row["source_priority"]), 5) * 0.15
+    return row["recency_score"] * 1.8 + relevance * 1.5 + source_confidence
 
-    finance_score = (
-        row["finance_score"] * 2
-    )
 
-    source_score = (
-        row["source_priority"] * 2
-    )
-
-    recency_score = (
-        row["recency_score"] * 3
-    )
-
+def calculate_top_rank_score(row):
+    """Give TOP more weight to consequential events than ordinary recency."""
+    relevance = row["finance_score"]
+    source_confidence = min(float(row["source_priority"]), 5) * 0.2
     return (
-        finance_score
-        + source_score
-        + recency_score
+        row["impact_score"] * 3
+        + relevance * 1.5
+        + row["recency_score"]
+        + source_confidence
     )
 
 
@@ -785,6 +859,15 @@ def get_news():
         != ""
     ]
 
+    # When multiple feeds carry the same headline, retain the newest copy
+    # from the highest-priority configured source instead of whichever feed
+    # happened to finish fetching first.
+    df = df.sort_values(
+        by=["source_priority", "published"],
+        ascending=[False, False],
+        na_position="last",
+    )
+
     # -----------------------------------------------------
     # REMOVE DUPLICATE HEADLINES
     # -----------------------------------------------------
@@ -828,6 +911,18 @@ def get_news():
         )
     )
 
+    # Category feeds use relevance to their assigned section; TOP uses
+    # broad financial relevance plus explicit high-impact headline signals.
+    df["category_relevance_score"] = df.apply(
+        lambda row: min(
+            4,
+            calculate_category_scores(
+                row["title"], row["description"]
+            ).get(row["category"], 0),
+        ),
+        axis=1,
+    )
+
     # -----------------------------------------------------
     # RECENCY
     # -----------------------------------------------------
@@ -838,6 +933,8 @@ def get_news():
         )
     )
 
+    df["impact_score"] = df["title"].apply(calculate_impact_score)
+
     # -----------------------------------------------------
     # OVERALL RANKING
     # -----------------------------------------------------
@@ -847,6 +944,11 @@ def get_news():
             calculate_rank_score,
             axis=1
         )
+    )
+
+    df["top_rank_score"] = df.apply(
+        calculate_top_rank_score,
+        axis=1,
     )
 
     # -----------------------------------------------------

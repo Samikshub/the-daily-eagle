@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+from html import escape
 
 from datetime import datetime, time
 from zoneinfo import ZoneInfo
@@ -9,7 +10,7 @@ from data.markets import get_market_data
 from data.treasuries import get_treasury_data
 from data.commodities import get_commodity_data
 from data.economic_calendar import get_economic_calendar
-from data.news import get_news
+from data.news import get_news, get_scan_line, same_news_event
 from data.ticker import get_sector_etf_ticker_data
 from components.charts import create_yield_curve
 
@@ -855,21 +856,39 @@ hr {
     font-family:
         var(--tde-font);
 
-    font-size: 1.25rem;
+    font-size: 0.98rem;
 
     line-height: 1.35;
 
-    color: #111111 !important;
+    color: #444444 !important;
 
     text-decoration: none;
 
-    font-weight: 600;
+    font-weight: 500;
 
     background: transparent;
 
     padding: 0;
 
     margin: 0;
+}
+
+.news-scanline {
+    color: #111111;
+    font-family: var(--tde-font);
+    font-size: 1.24rem;
+    font-weight: 650;
+    line-height: 1.38;
+    max-width: 1050px;
+}
+
+.news-scanline-headline {
+    color: #111111 !important;
+    font-family: var(--tde-font);
+    font-size: 1.24rem;
+    font-weight: 650;
+    line-height: 1.38;
+    text-decoration: none;
 }
 
 .news-headline:hover {
@@ -1267,8 +1286,14 @@ header {
     }
 
     .news-headline {
-        font-size: 1.05rem;
+        font-size: 0.9rem;
         line-height: 1.35;
+    }
+
+    .news-scanline,
+    .news-scanline-headline {
+        font-size: 1.08rem;
+        line-height: 1.4;
     }
 
     .news-meta {
@@ -2094,9 +2119,19 @@ elif selected_view == "News":
 
         top_stories = []
         stories_per_category = {}
-        for _, row in news_data.iterrows():
+        top_candidates = news_data.sort_values(
+            by=["top_rank_score", "published"],
+            ascending=[False, False],
+            na_position="last",
+        )
+        for _, row in top_candidates.iterrows():
             category = row.get("category", "Miscellaneous")
             if stories_per_category.get(category, 0) >= 2:
+                continue
+            if any(
+                same_news_event(row["title"], selected["title"])
+                for selected in top_stories
+            ):
                 continue
 
             top_stories.append(row)
@@ -2125,25 +2160,32 @@ elif selected_view == "News":
             else:
                 published_text = "Time unavailable"
 
-            if len(description) > 220:
-                description = description[:220].rsplit(" ", 1)[0] + "…"
-
-            headline_html = (
-                f'<a class="news-headline" href="{url}" target="_blank">{title}</a>'
-                if url
-                else f'<div class="news-headline">{title}</div>'
-            )
-            description_html = (
-                f'<div class="news-description">{description}</div>'
-                if description
-                else ""
-            )
+            scan_line = get_scan_line(description, title)
+            safe_title = escape(str(title))
+            safe_category = escape(str(category))
+            safe_source = escape(str(source))
+            safe_published = escape(str(published_text))
+            safe_url = escape(str(url), quote=True) if url else ""
+            if scan_line:
+                scanline_html = f'<div class="news-scanline">{escape(scan_line)}</div>'
+                headline_html = (
+                    f'<a class="news-headline" href="{safe_url}" target="_blank" rel="noopener noreferrer">{safe_title}</a>'
+                    if safe_url
+                    else f'<div class="news-headline">{safe_title}</div>'
+                )
+            else:
+                scanline_html = ""
+                headline_html = (
+                    f'<a class="news-scanline-headline" href="{safe_url}" target="_blank" rel="noopener noreferrer">{safe_title}</a>'
+                    if safe_url
+                    else f'<div class="news-scanline-headline">{safe_title}</div>'
+                )
 
             st.markdown(
                 '<div class="news-card">'
-                f'<div class="news-meta">{category} · {source} · {published_text}</div>'
+                f'<div class="news-meta">{safe_category} · {safe_source} · {safe_published}</div>'
+                f'{scanline_html}'
                 f'{headline_html}'
-                f'{description_html}'
                 '</div>',
                 unsafe_allow_html=True
             )
@@ -2299,75 +2341,31 @@ elif selected_view == "News":
                     )
 
 
-                # -------------------------------------------------
-                # NEWS CARD
-                # -------------------------------------------------
-
-                st.markdown(
-                    '<div class="news-card">',
-                    unsafe_allow_html=True
-                )
-
-
-                # -------------------------------------------------
-                # CLICKABLE HEADLINE
-                # -------------------------------------------------
-
-                if url:
-
-                    st.markdown(
-                        f'<a class="news-headline" href="{url}" target="_blank">{title}</a>',
-                        unsafe_allow_html=True
+                scan_line = get_scan_line(description, title)
+                safe_title = escape(str(title))
+                safe_source = escape(str(source))
+                safe_published = escape(str(published_text))
+                safe_url = escape(str(url), quote=True) if url else ""
+                if scan_line:
+                    scanline_html = f'<div class="news-scanline">{escape(scan_line)}</div>'
+                    headline_html = (
+                        f'<a class="news-headline" href="{safe_url}" target="_blank" rel="noopener noreferrer">{safe_title}</a>'
+                        if safe_url
+                        else f'<div class="news-headline">{safe_title}</div>'
                     )
-
                 else:
-
-                    st.markdown(
-                        f'<div class="news-headline">{title}</div>',
-                        unsafe_allow_html=True
+                    scanline_html = ""
+                    headline_html = (
+                        f'<a class="news-scanline-headline" href="{safe_url}" target="_blank" rel="noopener noreferrer">{safe_title}</a>'
+                        if safe_url
+                        else f'<div class="news-scanline-headline">{safe_title}</div>'
                     )
-
-
-                # -------------------------------------------------
-                # SOURCE / TIME
-                # -------------------------------------------------
 
                 st.markdown(
-                    f'<div class="news-meta">'
-                    f'{source} · {published_text}'
-                    f'</div>',
-                    unsafe_allow_html=True
-                )
-
-
-                # -------------------------------------------------
-                # DESCRIPTION
-                # -------------------------------------------------
-
-                if description:
-
-                    description_text = str(
-                        description
-                    )
-
-
-                    if len(description_text) > 280:
-
-                        description_text = (
-                            description_text[:280]
-                            + "..."
-                        )
-
-
-                    st.markdown(
-                        f'<div class="news-description">'
-                        f'{description_text}'
-                        f'</div>',
-                        unsafe_allow_html=True
-                    )
-
-
-                st.markdown(
+                    '<div class="news-card">'
+                    f'<div class="news-meta">{safe_source} · {safe_published}</div>'
+                    f'{scanline_html}'
+                    f'{headline_html}'
                     '</div>',
                     unsafe_allow_html=True
                 )
