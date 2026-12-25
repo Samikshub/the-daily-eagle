@@ -900,15 +900,15 @@ hr {
     font-family:
         var(--tde-font);
 
-    font-size: 0.98rem;
+    font-size: 1.25rem;
 
     line-height: 1.35;
 
-    color: #444444 !important;
+    color: #111111 !important;
 
     text-decoration: none;
 
-    font-weight: 500;
+    font-weight: 600;
 
     background: transparent;
 
@@ -918,20 +918,21 @@ hr {
 }
 
 .news-scanline {
-    color: #111111;
+    color: #444444;
     font-family: var(--tde-font);
-    font-size: 1.24rem;
-    font-weight: 650;
-    line-height: 1.38;
+    font-size: 0.94rem;
+    font-weight: 400;
+    line-height: 1.5;
     max-width: 1050px;
+    margin-top: 0.3rem;
 }
 
 .news-scanline-headline {
     color: #111111 !important;
     font-family: var(--tde-font);
-    font-size: 1.24rem;
-    font-weight: 650;
-    line-height: 1.38;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.35;
     text-decoration: none;
 }
 
@@ -947,7 +948,7 @@ hr {
 
     font-size: 0.78rem;
 
-    margin-top: 0.25rem;
+    margin-top: 0.4rem;
 
     text-transform: uppercase;
 
@@ -1330,14 +1331,18 @@ header {
     }
 
     .news-headline {
-        font-size: 0.9rem;
+        font-size: 1.05rem;
         line-height: 1.35;
     }
 
-    .news-scanline,
     .news-scanline-headline {
-        font-size: 1.08rem;
-        line-height: 1.4;
+        font-size: 1.05rem;
+        line-height: 1.35;
+    }
+
+    .news-scanline {
+        font-size: 0.84rem;
+        line-height: 1.45;
     }
 
     .news-meta {
@@ -2189,7 +2194,7 @@ elif selected_view == "News":
                 break
 
         st.markdown(
-            '<div class="region-title">TOP · QUICK SCAN</div>',
+            '<div class="region-title">Top · Quick scan</div>',
             unsafe_allow_html=True
         )
 
@@ -2232,9 +2237,9 @@ elif selected_view == "News":
 
             st.markdown(
                 '<div class="news-card">'
-                f'<div class="news-meta">{safe_category} · {safe_source} · {safe_published}</div>'
-                f'{scanline_html}'
                 f'{headline_html}'
+                f'{scanline_html}'
+                f'<div class="news-meta">{safe_category} · {safe_source} · {safe_published}</div>'
                 '</div>',
                 unsafe_allow_html=True
             )
@@ -2412,9 +2417,9 @@ elif selected_view == "News":
 
                 st.markdown(
                     '<div class="news-card">'
-                    f'<div class="news-meta">{safe_source} · {safe_published}</div>'
-                    f'{scanline_html}'
                     f'{headline_html}'
+                    f'{scanline_html}'
+                    f'<div class="news-meta">{safe_source} · {safe_published}</div>'
                     '</div>',
                     unsafe_allow_html=True
                 )
