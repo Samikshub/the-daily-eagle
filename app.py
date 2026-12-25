@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 from html import escape
+import re
 
 from datetime import datetime, time
 from zoneinfo import ZoneInfo
@@ -10,9 +11,52 @@ from data.markets import get_market_data
 from data.treasuries import get_treasury_data
 from data.commodities import get_commodity_data
 from data.economic_calendar import get_economic_calendar
-from data.news import get_news, get_scan_line, same_news_event
+from data.news import get_news
 from data.ticker import get_sector_etf_ticker_data
 from components.charts import create_yield_curve
+
+
+def get_scan_line(description, title="", max_chars=240):
+    """Return a short, source-written first sentence for scanning a story."""
+    text = re.sub(r"<[^<]+?>", " ", str(description or ""))
+    text = re.sub(r"\s*\(Source:\s*[^)]*\)", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s+", " ", text).strip()
+    if not text:
+        return ""
+
+    first_sentence = re.split(
+        r"(?<=[.!?])\s+(?=[A-Z0-9\"“])",
+        text,
+        maxsplit=1,
+    )[0].strip()
+
+    normalize = lambda value: re.sub(r"[^a-z0-9]+", "", str(value).lower())
+    if not first_sentence or normalize(first_sentence) == normalize(title):
+        return ""
+    if len(first_sentence) > max_chars:
+        first_sentence = first_sentence[:max_chars].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
+    return first_sentence
+
+
+def same_news_event(first_title, second_title):
+    """Conservatively group headlines with strong word overlap."""
+    stopwords = {
+        "a", "an", "and", "are", "as", "at", "after", "amid", "before", "by", "for",
+        "from", "in", "into", "is", "its", "of", "on", "over", "the", "to", "with",
+        "market", "markets", "stock", "stocks", "share", "shares", "bond", "bonds",
+        "investor", "investors", "says", "said", "show", "why", "what", "how",
+    }
+
+    def tokens(title):
+        return {
+            token for token in re.findall(r"[a-z0-9]+", str(title).lower())
+            if len(token) > 2 and token not in stopwords
+        }
+
+    first = tokens(first_title)
+    second = tokens(second_title)
+    shared = len(first & second)
+    return shared >= 2 and shared / min(len(first), len(second)) >= 0.65
 
 # =========================================================
 # PAGE CONFIGURATION
@@ -2119,8 +2163,13 @@ elif selected_view == "News":
 
         top_stories = []
         stories_per_category = {}
+        top_rank_column = (
+            "top_rank_score"
+            if "top_rank_score" in news_data.columns
+            else "rank_score"
+        )
         top_candidates = news_data.sort_values(
-            by=["top_rank_score", "published"],
+            by=[top_rank_column, "published"],
             ascending=[False, False],
             na_position="last",
         )
