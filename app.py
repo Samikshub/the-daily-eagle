@@ -619,8 +619,25 @@ hr {
         0.85rem 0 0.95rem 0;
 
     border-bottom:
-        1px solid rgba(53, 64, 82, 0.65);
+        1px solid #dedede;
 
+}
+
+.economic-event-day {
+    margin-top: 0.9rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid #cfcfcf;
+    color: #444444;
+    font-family: var(--tde-font);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.economic-event-high {
+    border-left: 3px solid #111111;
+    padding-left: 0.75rem;
 }
 
 
@@ -760,25 +777,32 @@ hr {
    ===================================================== */
 
 .economic-event-impact {
-
-    text-align:
-        right;
-
+    justify-self: end;
+    display: inline-block;
     font-family:
         var(--tde-font);
-
     font-size:
         0.66rem;
-
     font-weight:
         700;
-
     letter-spacing:
         0.1em;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid #cfcfcf;
+    border-radius: 2px;
+    color: #444444;
+    background: #f4f4f4;
+}
 
-    color: #111111 !important;
-    opacity: 1 !important;
+.economic-event-impact.impact-high {
+    color: #ffffff;
+    border-color: #111111;
+    background: #111111;
+}
 
+.economic-event-impact.impact-low {
+    color: #666666;
+    background: #ffffff;
 }
 
 
@@ -1372,6 +1396,7 @@ header {
 
     .economic-event-impact {
         text-align: left;
+        justify-self: start;
         margin-top: 0.15rem;
     }
 
@@ -1937,9 +1962,27 @@ if selected_view == "Markets":
         # DISPLAY EVENTS
         # -----------------------------------------------------
 
+        last_event_day = None
         for _, row in events_to_display.iterrows():
 
             event_date = row["date"]
+
+            parsed_date = pd.to_datetime(event_date, errors="coerce")
+            if pd.notna(parsed_date):
+                event_day_key = parsed_date.strftime("%Y-%m-%d")
+                event_day_label = (
+                    f"{parsed_date.strftime('%A')} · "
+                    f"{parsed_date.strftime('%b')} {parsed_date.day}"
+                )
+            else:
+                event_day_key = "date-unavailable"
+                event_day_label = "Date unavailable"
+
+            if event_day_key != last_event_day:
+                event_blocks.append(
+                    f'<div class="economic-event-day">{escape(event_day_label)}</div>'
+                )
+                last_event_day = event_day_key
 
             event_time = row["time_et"]
 
@@ -1957,6 +2000,17 @@ if selected_view == "Markets":
                 if pd.notna(row["impact"])
                 else "N/A"
             )
+            impact_key = impact.lower()
+            impact_class = (
+                f"impact-{impact_key}"
+                if impact_key in {"high", "medium", "low"}
+                else "impact-na"
+            )
+            event_card_class = (
+                "economic-event economic-event-high"
+                if impact_key == "high"
+                else "economic-event"
+            )
 
 
             event_name = (
@@ -1973,31 +2027,32 @@ if selected_view == "Markets":
             )
 
 
-            consensus = (
-                str(row["consensus"])
-                if pd.notna(row["consensus"])
-                else "—"
-            )
-
-
-            previous = (
-                str(row["previous"])
-                if pd.notna(row["previous"])
-                else "—"
-            )
-
-
-            actual = (
-                str(row["actual"])
-                if pd.notna(row["actual"])
-                else "—"
-            )
-
-
             event_url = (
                 str(row["source_url"])
                 if "source_url" in row.index
                 and pd.notna(row["source_url"])
+                else ""
+            )
+
+            details = []
+            for detail_label, detail_key in (
+                ("CONSENSUS", "consensus"),
+                ("PREVIOUS", "previous"),
+                ("ACTUAL", "actual"),
+            ):
+                detail_value = row.get(detail_key)
+                if pd.isna(detail_value):
+                    continue
+                detail_text = str(detail_value).strip()
+                if detail_text.lower() in {"", "—", "-", "none", "nan", "n/a"}:
+                    continue
+                details.append(
+                    f'<div><span>{detail_label}</span>'
+                    f'<strong>{escape(detail_text)}</strong></div>'
+                )
+            details_html = (
+                f'<div class="economic-event-details">{"".join(details)}</div>'
+                if details
                 else ""
             )
 
@@ -2011,10 +2066,10 @@ if selected_view == "Markets":
                 event_name_html = (
                     f'<a '
                     f'class="economic-event-link" '
-                    f'href="{event_url}" '
+                    f'href="{escape(event_url, quote=True)}" '
                     f'target="_blank" '
                     f'rel="noopener noreferrer">'
-                    f'{event_name}'
+                    f'{escape(event_name)}'
                     f'</a>'
                 )
 
@@ -2022,7 +2077,7 @@ if selected_view == "Markets":
 
                 event_name_html = (
                     f'<span class="economic-event-link">'
-                    f'{event_name}'
+                    f'{escape(event_name)}'
                     f'</span>'
                 )
 
@@ -2033,48 +2088,30 @@ if selected_view == "Markets":
 
             event_html = (
 
-                '<div class="economic-event">'
+                f'<div class="{event_card_class}">'
 
                 '<div class="economic-event-top">'
 
                 f'<div class="economic-event-date">'
-                f'{event_date}'
-                f'<span>{event_time}</span>'
+                f'{escape(str(event_time))}'
                 f'</div>'
 
                 f'<div class="economic-event-name">'
                 f'{event_name_html}'
 
                 f'<div class="economic-event-title">'
-                f'{title}'
+                f'{escape(title)}'
                 f'</div>'
 
                 f'</div>'
 
-                f'<div class="economic-event-impact" style="color:#111111 !important; opacity:1; -webkit-text-fill-color:#111111;">'
+                f'<div class="economic-event-impact {impact_class}">'
                 f'{impact}'
                 f'</div>'
 
                 '</div>'
 
-                '<div class="economic-event-details">'
-
-                f'<div>'
-                f'<span>CONSENSUS</span>'
-                f'<strong>{consensus}</strong>'
-                f'</div>'
-
-                f'<div>'
-                f'<span>PREVIOUS</span>'
-                f'<strong>{previous}</strong>'
-                f'</div>'
-
-                f'<div>'
-                f'<span>ACTUAL</span>'
-                f'<strong>{actual}</strong>'
-                f'</div>'
-
-                '</div>'
+                f'{details_html}'
 
                 '</div>'
             )

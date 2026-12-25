@@ -436,12 +436,10 @@ def get_economic_calendar():
 
         df = df.sort_values(
             by=[
-                "relevance_score",
                 "date",
                 "time_et",
             ],
             ascending=[
-                False,
                 True,
                 True,
             ],

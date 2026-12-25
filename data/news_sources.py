@@ -107,6 +107,27 @@ NEWS_SOURCES = {
             "url": "https://www.sec.gov/news/pressreleases.rss",
             "priority": 5,
         },
+
+        {
+            "name": "BLS CPI",
+            "type": "rss",
+            "url": "https://www.bls.gov/feed/cpi.rss",
+            "priority": 5,
+        },
+
+        {
+            "name": "BLS Employment Situation",
+            "type": "rss",
+            "url": "https://www.bls.gov/feed/empsit.rss",
+            "priority": 5,
+        },
+
+        {
+            "name": "BEA News Releases",
+            "type": "rss",
+            "url": "https://apps.bea.gov/rss/rss.xml",
+            "priority": 5,
+        },
     ],
 
 
