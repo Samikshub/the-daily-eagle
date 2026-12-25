@@ -41,12 +41,6 @@ NEWS_SOURCES = {
         "priority": 3,
     },
 
-    {
-        "name": "MarketWatch",
-        "type": "rss",
-        "url": "https://feeds.marketwatch.com/marketwatch/topstories/",
-        "priority": 3,
-    },
 ],
 
 
@@ -70,12 +64,6 @@ NEWS_SOURCES = {
             "priority": 3,
         },
 
-        {
-            "name": "Business Insider",
-            "type": "rss",
-            "url": "https://www.businessinsider.com/rss",
-            "priority": 3,
-        },
     ],
 
 
@@ -155,13 +143,6 @@ NEWS_SOURCES = {
             "type": "rss",
             "url": None,
             "priority": 4,
-        },
-
-        {
-            "name": "BBC News",
-            "type": "rss",
-            "url": "https://feeds.bbci.co.uk/news/rss.xml",
-            "priority": 2,
         },
 
         {
